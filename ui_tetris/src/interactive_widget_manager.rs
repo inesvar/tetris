@@ -143,10 +143,8 @@ impl InteractiveWidgetManager {
         }
     }
 
-    pub fn get_button(&mut self, button_type: &ButtonType) -> &mut Button {
-        self.buttons
-            .get_mut(button_type)
-            .unwrap_or_else(|| panic!("Button {:?} not found", button_type))
+    pub fn get_button(&mut self, button_type: &ButtonType) -> Option<&mut Button> {
+        self.buttons.get_mut(button_type)
     }
 
     pub fn get_input(&mut self, input_type: TextInputType) -> &mut TextInput {
@@ -205,7 +203,7 @@ impl InteractiveWidgetManager {
     }
 
     pub fn update_from_text(&mut self) {
-        let button = self.get_button(&CurrentViewButton::ToTwoRemoteGame.into());
+        let Some(button) = self.get_button(&CurrentViewButton::ToTwoRemoteGame.into()) else { return; };
         if button.has_been_pressed() {
             let text_input = self.get_input(TextInputType::IpAddressInput);
             let remote_ip = String::from(text_input.text.get_text());
