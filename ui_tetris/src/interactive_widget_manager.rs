@@ -1,4 +1,6 @@
-use super::{button::Button, key_input::KeyInput, text::Text, text_input::TextInput};
+use super::{
+    button::Button, key_input::KeyInput, text::Text, text_input::TextInput, PlayerConfig, ViewState,
+};
 use super::{
     DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_WINDOW_HEIGHT, DEFAULT_WINDOW_WIDTH,
     GUEST_PORT, HOST_PORT,
@@ -63,6 +65,33 @@ impl fmt::Display for ViewChangeButton {
             ViewChangeButton::BackToGame => "Back",
             ViewChangeButton::ToTwoLocalGame => "Two-player game",
         })
+    }
+}
+
+impl ViewChangeButton {
+    pub fn requested_player_config_change(self) -> Option<PlayerConfig> {
+        match self {
+            ViewChangeButton::ToSinglePlayerGame => Some(PlayerConfig::Local),
+            ViewChangeButton::ToTwoRemoteGameInfo {
+                local_ip,
+                remote_ip,
+            } => Some(PlayerConfig::TwoRemote {
+                local_ip,
+                remote_ip,
+            }),
+            ViewChangeButton::ToTwoLocalGame => Some(PlayerConfig::TwoLocal),
+            _ => None,
+        }
+    }
+
+    pub fn requested_view_change(&self) -> ViewState {
+        match self {
+            ViewChangeButton::ToCreateRoom => ViewState::CreateRoom,
+            ViewChangeButton::ToJoinRoom => ViewState::JoinRoom,
+            ViewChangeButton::ToSettings => ViewState::Settings,
+            ViewChangeButton::BackToMainMenu => ViewState::MainMenu,
+            _ => ViewState::Game,
+        }
     }
 }
 
@@ -203,7 +232,9 @@ impl InteractiveWidgetManager {
     }
 
     pub fn update_from_text(&mut self) {
-        let Some(button) = self.get_button(&CurrentViewButton::ToTwoRemoteGame.into()) else { return; };
+        let Some(button) = self.get_button(&CurrentViewButton::ToTwoRemoteGame.into()) else {
+            return;
+        };
         if button.has_been_pressed() {
             let text_input = self.get_input(TextInputType::IpAddressInput);
             let remote_ip = String::from(text_input.text.get_text());

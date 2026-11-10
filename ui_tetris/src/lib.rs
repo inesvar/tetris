@@ -5,6 +5,7 @@ pub mod interactive_widget_manager;
 pub mod interactive_widget_managers_creation;
 mod key_input;
 mod keybindings;
+mod player_config;
 mod rectangle;
 mod render;
 mod text;
@@ -20,6 +21,7 @@ pub use constants::{
 };
 pub use graphics::color::SILVER;
 pub use keybindings::Keybindings;
+pub use player_config::PlayerConfig;
 pub use render::RenderTetrisUi;
 pub use text::Text;
 pub use view::ViewState;

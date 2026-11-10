@@ -1,10 +1,10 @@
-use crate::tetris_game::{PlayerConfig, TetrisGame};
+use crate::tetris_game::TetrisGame;
 use local_ip_address::local_ip;
 use piston::MouseButton;
 use piston_window::Key;
 use ui_tetris::interactive_widget_manager::InteractiveWidgetManager;
-use ui_tetris::ViewState;
 use ui_tetris::HOST_PORT;
+use ui_tetris::{PlayerConfig, ViewState};
 
 pub struct App {
     pub game: TetrisGame,

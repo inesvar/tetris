@@ -5,7 +5,7 @@ use super::{remote::OutboundMessage, PlayerConfig, RunningState};
 use crate::app::App;
 use crate::tetris_game::TetrisGame;
 use piston::UpdateArgs;
-use ui_tetris::interactive_widget_manager::{TextType, ViewChangeButton};
+use ui_tetris::interactive_widget_manager::TextType;
 use ui_tetris::ViewState;
 
 impl TetrisGame {
@@ -116,38 +116,13 @@ impl App {
             self.game.toggle_pause()
         }
 
-        let Some(result) = self.widget_manager.requested_view_change() else {
-            return;
-        };
+        if let Some(view_change_button) = self.widget_manager.requested_view_change() {
+            let view = view_change_button.requested_view_change();
 
-        match result {
-            ViewChangeButton::BackToMainMenu => self.set_view(ViewState::MainMenu),
-            ViewChangeButton::ToSettings => self.set_view(ViewState::Settings),
-            ViewChangeButton::ToCreateRoom => self.set_view(ViewState::CreateRoom),
-            ViewChangeButton::BackToGame => self.set_view(ViewState::Game),
-            ViewChangeButton::ToJoinRoom => self.set_view(ViewState::JoinRoom),
-            ViewChangeButton::ToSinglePlayerGame => {
-                if self.game.player_config != PlayerConfig::Local {
-                    self.game.set_player_config(PlayerConfig::Local);
-                }
-                self.set_view(ViewState::Game)
+            if let Some(player_config) = view_change_button.requested_player_config_change() {
+                self.game.set_player_config(player_config);
             }
-            ViewChangeButton::ToTwoRemoteGameInfo {
-                local_ip,
-                remote_ip,
-            } => {
-                self.game.set_player_config(PlayerConfig::TwoRemote {
-                    local_ip: local_ip.clone(),
-                    remote_ip,
-                });
-                self.set_view(ViewState::Game);
-            }
-            ViewChangeButton::ToTwoLocalGame => {
-                if self.game.player_config != PlayerConfig::TwoLocal {
-                    self.game.set_player_config(PlayerConfig::TwoLocal);
-                }
-                self.set_view(ViewState::Game)
-            }
-        }
+            self.set_view(view);
+        };
     }
 }
