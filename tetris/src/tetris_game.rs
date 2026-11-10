@@ -193,7 +193,7 @@ impl TetrisGame {
             }
             GameFlowChange::Resume | GameFlowChange::Restart => {
                 self.update_game_flow(game_flow_change);
-                Some(ViewState::Game(2))
+                Some(ViewState::Game)
             }
             GameFlowChange::Sync(new_settings) => {
                 self.settings_manager = new_settings;
@@ -220,7 +220,7 @@ impl TetrisGame {
                     self.local_players[0].player_data(),
                     0,
                 )));
-                Some(ViewState::Game(2))
+                Some(ViewState::Game)
             }
             GameFlowChange::NoChange => None,
         }

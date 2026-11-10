@@ -45,7 +45,7 @@ impl RenderTetrisApp for Piston2dOpenGlRenderer<'_> {
         graphics::clear(BG_COLOR, &mut self.gl);
 
         self.render_widget_manager(&app.widget_manager, &app.game.running);
-        if matches!(app.view_state, ViewState::Game(_)) {
+        if app.view_state == ViewState::Game {
             self.render_tetris_game(&app.game);
         }
 

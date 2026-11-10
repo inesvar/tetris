@@ -102,7 +102,7 @@ impl App {
     pub fn update(&mut self, args: &UpdateArgs) {
         self.clock += args.dt;
 
-        if matches!(self.view_state, ViewState::Game(_)) {
+        if self.view_state == ViewState::Game {
             self.game.update(args);
             self.widget_manager
                 .set_text(TextType::Timer, self.game.get_timer_text());
@@ -114,7 +114,7 @@ impl App {
 
         match result {
             ViewChangeButton::ToPause => {
-                if matches!(self.view_state, ViewState::Game(_)) {
+                if self.view_state == ViewState::Game {
                     self.game.toggle_pause()
                 }
             }
@@ -125,15 +125,15 @@ impl App {
                 if self.game.player_config == PlayerConfig::Local {
                     self.set_view(ViewState::JoinRoom)
                 } else if self.game.player_config.is_remote() {
-                    self.set_view(ViewState::Game(2)) // TODO: this causes issues.
-                    // Why not add a back button in the InGameMainMenu ?
+                    self.set_view(ViewState::Game) // TODO: this causes issues.
+                                                   // Why not add a back button in the InGameMainMenu ?
                 }
             }
             ViewChangeButton::ToSinglePlayerGame => {
                 if self.game.player_config != PlayerConfig::Local {
                     self.game.set_player_config(PlayerConfig::Local);
                 }
-                self.set_view(ViewState::Game(1))
+                self.set_view(ViewState::Game)
             }
             ViewChangeButton::ToTwoRemoteGameInfo {
                 local_ip,
@@ -143,7 +143,7 @@ impl App {
                     local_ip: local_ip.clone(),
                     remote_ip,
                 });
-                self.set_view(ViewState::Game(2));
+                self.set_view(ViewState::Game);
                 self.game.send_message(OutboundMessage::Hello(local_ip));
                 self.game.send_message(OutboundMessage::TetrisPlayer((
                     self.game.local_players[0].player_data(),
@@ -154,15 +154,15 @@ impl App {
                 if self.game.player_config != PlayerConfig::TwoLocal {
                     self.game.set_player_config(PlayerConfig::TwoLocal);
                 }
-                self.set_view(ViewState::Game(2))
+                self.set_view(ViewState::Game)
             }
             ViewChangeButton::BackToGame => match &self.game.player_config {
-                PlayerConfig::TwoLocal => self.set_view(ViewState::Game(2)),
-                PlayerConfig::Local => self.set_view(ViewState::Game(1)),
+                PlayerConfig::TwoLocal => self.set_view(ViewState::Game),
+                PlayerConfig::Local => self.set_view(ViewState::Game),
                 PlayerConfig::TwoRemote {
                     local_ip: _,
                     remote_ip: _,
-                } => self.set_view(ViewState::Game(2)),
+                } => self.set_view(ViewState::Game),
                 _ => unreachable!(),
             },
         }

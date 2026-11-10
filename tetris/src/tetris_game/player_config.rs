@@ -30,4 +30,16 @@ impl PlayerConfig {
             } | PlayerConfig::TwoLocal
         )
     }
+
+    pub fn nb_players(&self) -> usize {
+        match self {
+            PlayerConfig::Local => 1,
+            PlayerConfig::TwoLocal => 2,
+            PlayerConfig::Viewer(_) => 1,
+            PlayerConfig::TwoRemote {
+                local_ip: _,
+                remote_ip: _,
+            } => 2,
+        }
+    }
 }
