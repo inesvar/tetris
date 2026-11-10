@@ -1,3 +1,5 @@
+- BUG in tworemote, back during the countdown doesn't stop the opponent
+- BUG in tworemote, the last game-over frame is not sent
 - CLEAN split TetrisGame into multiple structs
 - THINK Local and Remote players are handled very differently... should they? 
 - THINK should the text rendering from ui_tetris go to render_tetris ?
