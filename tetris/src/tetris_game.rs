@@ -131,6 +131,14 @@ impl TetrisGame {
                     self.remote_player[0].listen(local_ip);
                 }
                 self.is_host = local_ip.ends_with('0');
+
+                if !self.is_host {
+                    self.send_message(OutboundMessage::Hello(local_ip.to_string()));
+                    self.send_message(OutboundMessage::TetrisPlayer((
+                        self.local_players[0].player_data(),
+                        0,
+                    )));
+                }
             }
             PlayerConfig::TwoLocal => {
                 local_player = LocalPlayer::new(Keybindings::new_two_local(0));

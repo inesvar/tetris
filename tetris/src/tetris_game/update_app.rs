@@ -125,14 +125,7 @@ impl App {
             ViewChangeButton::ToSettings => self.set_view(ViewState::Settings),
             ViewChangeButton::ToCreateRoom => self.set_view(ViewState::CreateRoom),
             ViewChangeButton::BackToGame => self.set_view(ViewState::Game),
-            ViewChangeButton::ToJoinRoom => {
-                if self.game.player_config == PlayerConfig::Local {
-                    self.set_view(ViewState::JoinRoom)
-                } else if self.game.player_config.is_remote() {
-                    self.set_view(ViewState::Game) // TODO: this causes issues.
-                                                   // Why not add a back button in the InGameMainMenu ?
-                }
-            }
+            ViewChangeButton::ToJoinRoom => self.set_view(ViewState::JoinRoom),
             ViewChangeButton::ToSinglePlayerGame => {
                 if self.game.player_config != PlayerConfig::Local {
                     self.game.set_player_config(PlayerConfig::Local);
@@ -148,11 +141,6 @@ impl App {
                     remote_ip,
                 });
                 self.set_view(ViewState::Game);
-                self.game.send_message(OutboundMessage::Hello(local_ip));
-                self.game.send_message(OutboundMessage::TetrisPlayer((
-                    self.game.local_players[0].player_data(),
-                    0,
-                )));
             }
             ViewChangeButton::ToTwoLocalGame => {
                 if self.game.player_config != PlayerConfig::TwoLocal {
