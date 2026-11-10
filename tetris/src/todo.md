@@ -1,4 +1,5 @@
 - CLEAN split TetrisGame into multiple structs
+- THINK Local and Remote players are handled very differently... should they? 
 - THINK should the text rendering from ui_tetris go to render_tetris ?
 - BUG if one key binds to multiple actions 
 - PERF use tokio to outsource tcp comms

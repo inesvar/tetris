@@ -4,7 +4,6 @@
 use super::{remote::OutboundMessage, PlayerConfig, RunningState};
 use crate::app::{App, ViewState};
 use crate::tetris_game::TetrisGame;
-use crate::utils::formattings::format_seconds;
 use piston::UpdateArgs;
 use ui_tetris::interactive_widget_manager::{TextType, ViewChangeButton};
 
@@ -75,6 +74,28 @@ impl TetrisGame {
             )));
         }
     }
+
+    fn update(&mut self, args: &UpdateArgs) {
+        if matches!(
+            self.running,
+            RunningState::NotRunning | RunningState::Paused
+        ) {
+            return;
+        }
+
+        self.clock += args.dt;
+
+        if self.running == RunningState::Starting {
+            if self.clock > 3.0 {
+                self.start();
+            }
+            for player in &self.local_players {
+                self.send_message(OutboundMessage::TetrisPlayer((player.player_data(), 0)));
+            }
+        } else if self.running == RunningState::Running {
+            self.update_running_game();
+        }
+    }
 }
 
 impl App {
@@ -87,31 +108,17 @@ impl App {
     /// - change the view if necessary
     pub fn update(&mut self, args: &UpdateArgs) {
         self.clock += args.dt;
+
         if self.view_state == ViewState::CreateRoom {
             self.widget_manager.update_clipboard();
         } else if self.view_state == ViewState::JoinRoom {
             self.widget_manager.update_clipboard();
             self.widget_manager.update_from_text();
-        } else if matches!(self.view_state, ViewState::Game(_))
-            && self.game.running == RunningState::Starting
-        {
-            self.game.clock += args.dt;
+        }
+        if matches!(self.view_state, ViewState::Game(_)) {
+            self.game.update(args);
             self.widget_manager
-                .set_text(TextType::Timer, format_seconds(0.0));
-            if self.game.clock > 3.0 {
-                self.game.start();
-            }
-            for player in &self.game.local_players {
-                self.game
-                    .send_message(OutboundMessage::TetrisPlayer((player.player_data(), 0)));
-            }
-        } else if matches!(self.view_state, ViewState::Game(_))
-            && self.game.running == RunningState::Running
-        {
-            self.game.clock += args.dt;
-            self.widget_manager
-                .set_text(TextType::Timer, format_seconds(self.game.clock));
-            self.game.update_running_game();
+                .set_text(TextType::Timer, self.game.get_timer_text());
         }
 
         // then eventually change the view

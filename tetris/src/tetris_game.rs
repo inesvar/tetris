@@ -6,6 +6,7 @@ mod render_app;
 mod update_app;
 
 use crate::settings::*;
+use crate::utils::formattings::format_seconds;
 use crate::{app::ViewState, game_flow_change::GameFlowChange, once};
 use core_tetris::render::RunningState;
 use local_ip_address::local_ip;
@@ -308,6 +309,13 @@ impl TetrisGame {
         self.send_message(OutboundMessage::GameOver);
         self.running = RunningState::NotRunning;
         self.is_synchronized = false;
+    }
+
+    pub(super) fn get_timer_text(&self) -> String {
+        match self.running {
+            RunningState::Running | RunningState::Paused => format_seconds(self.clock),
+            _ => format_seconds(0.0),
+        }
     }
 
     pub(super) fn send_message(&self, message: OutboundMessage) {
