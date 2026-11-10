@@ -38,6 +38,7 @@ impl fmt::Display for ButtonType {
     }
 }
 
+// ViewChangeButton is basically ViewState, but Game has an associated PlayerConfig AND there's pause
 #[derive(Hash, Eq, PartialEq, Clone, Debug)]
 pub enum ViewChangeButton {
     ToSinglePlayerGame,
@@ -48,7 +49,7 @@ pub enum ViewChangeButton {
     BackToMainMenu,
     BackToGame,
     ToTwoLocalGame,
-    ToPause, // TODO: should be in the next enum
+    ToPause,
 }
 
 impl fmt::Display for ViewChangeButton {
@@ -232,6 +233,9 @@ impl InteractiveWidgetManager {
     }
 
     pub fn update_view(&mut self) -> Option<ViewChangeButton> {
+        self.update_clipboard();
+        self.update_from_text();
+
         for (button_type, button) in self.buttons.iter_mut() {
             if let ButtonType::ViewChange(view_change_button) = button_type {
                 if button.has_been_pressed() {

@@ -244,7 +244,7 @@ impl TetrisGame {
         }
     }
 
-    fn pause(&mut self) {
+    pub(super) fn pause(&mut self) {
         if self.running == RunningState::Running {
             println!("PAUSE");
             self.send_message(OutboundMessage::Pause);

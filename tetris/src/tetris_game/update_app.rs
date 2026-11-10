@@ -99,60 +99,41 @@ impl TetrisGame {
 }
 
 impl App {
-    /// update is called before each render so that the informations on the screen are as recent as possible.
-    ///
-    /// It's responsible for the following :
-    /// - update the data in the view, for instance :
-    ///     - in [ViewState::Settings], update the settings
-    ///     - if the game is running, update the grid and check that the game still runs
-    /// - change the view if necessary
     pub fn update(&mut self, args: &UpdateArgs) {
         self.clock += args.dt;
 
-        if self.view_state == ViewState::CreateRoom {
-            self.widget_manager.update_clipboard();
-        } else if self.view_state == ViewState::JoinRoom {
-            self.widget_manager.update_clipboard();
-            self.widget_manager.update_from_text();
-        }
         if matches!(self.view_state, ViewState::Game(_)) {
             self.game.update(args);
             self.widget_manager
                 .set_text(TextType::Timer, self.game.get_timer_text());
         }
 
-        // then eventually change the view
         let Some(result) = self.widget_manager.update_view() else {
             return;
         };
+
         match result {
             ViewChangeButton::ToPause => {
                 if matches!(self.view_state, ViewState::Game(_)) {
                     self.game.toggle_pause()
                 }
             }
-            ViewChangeButton::BackToMainMenu => {
-                println!("back to main menu");
-                self.game.pause();
-                self.set_view(ViewState::MainMenu)
-            }
-            ViewChangeButton::ToSettings => {
-                self.game.pause();
-                self.set_view(ViewState::Settings)
+            ViewChangeButton::BackToMainMenu => self.set_view(ViewState::MainMenu),
+            ViewChangeButton::ToSettings => self.set_view(ViewState::Settings),
+            ViewChangeButton::ToCreateRoom => self.set_view(ViewState::CreateRoom),
+            ViewChangeButton::ToJoinRoom => {
+                if self.game.player_config == PlayerConfig::Local {
+                    self.set_view(ViewState::JoinRoom)
+                } else if self.game.player_config.is_remote() {
+                    self.set_view(ViewState::Game(2)) // TODO: this causes issues.
+                    // Why not add a back button in the InGameMainMenu ?
+                }
             }
             ViewChangeButton::ToSinglePlayerGame => {
                 if self.game.player_config != PlayerConfig::Local {
                     self.game.set_player_config(PlayerConfig::Local);
                 }
                 self.set_view(ViewState::Game(1))
-            }
-            ViewChangeButton::ToCreateRoom => self.set_view(ViewState::CreateRoom),
-            ViewChangeButton::ToJoinRoom => {
-                if self.game.player_config == PlayerConfig::Local {
-                    self.set_view(ViewState::JoinRoom)
-                } else if self.game.player_config.is_remote() {
-                    self.set_view(ViewState::Game(2))
-                }
             }
             ViewChangeButton::ToTwoRemoteGameInfo {
                 local_ip,

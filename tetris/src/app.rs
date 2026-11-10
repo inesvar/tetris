@@ -72,8 +72,11 @@ impl App {
     }
 
     pub(crate) fn set_view(&mut self, view_state: ViewState) {
-        println!("setting view to {:?}", view_state);
+        println!("setting view from {:?} to {:?}", self.view_state, view_state);
         let from_game = matches!(self.view_state, ViewState::Game(_));
+        if from_game {
+            self.game.pause();
+        }
         if self.view_state == ViewState::Settings {
             for (id, player) in self.game.mut_local_players().iter_mut().enumerate() {
                 player.set_new_keybindings(&self.widget_manager.get_new_keybindings(id));
