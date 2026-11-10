@@ -14,7 +14,7 @@ use graphics::math::Scalar;
 use render_tetris::{BLOCK_SIZE, DEFAULT_GRID_X};
 
 impl InteractiveWidgetManager {
-    pub fn new_main_menu() -> InteractiveWidgetManager {
+    pub fn new_main_menu(from_game: bool) -> InteractiveWidgetManager {
         let mut manager = Self::new_tetris_view();
 
         manager.add_central_column_buttons(
@@ -27,6 +27,16 @@ impl InteractiveWidgetManager {
             ],
             1,
         );
+
+        if from_game {
+            manager.add_button_custom_size(
+                ViewChangeButton::BackToGame,
+                (5.0 * DEFAULT_WINDOW_WIDTH) / 65.0,
+                TOP_LINE_HEIGHT,
+                DEFAULT_BUTTON_WIDTH / 6.0,
+                DEFAULT_BUTTON_HEIGHT / 2.0,
+            );
+        }
 
         manager
     }

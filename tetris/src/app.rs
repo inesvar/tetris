@@ -20,7 +20,7 @@ impl App {
             game: TetrisGame::new(),
             view_state: ViewState::MainMenu,
             cursor_position: [0.0, 0.0],
-            widget_manager: InteractiveWidgetManager::new_main_menu(),
+            widget_manager: InteractiveWidgetManager::new_main_menu(false),
             clock: 0.0,
         }
     }
@@ -86,7 +86,7 @@ impl App {
         self.view_state = view_state;
         match self.view_state {
             ViewState::MainMenu => {
-                self.widget_manager = InteractiveWidgetManager::new_main_menu();
+                self.widget_manager = InteractiveWidgetManager::new_main_menu(from_game);
             }
             ViewState::Settings => {
                 self.widget_manager =
