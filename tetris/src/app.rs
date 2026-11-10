@@ -1,8 +1,9 @@
 use crate::tetris_game::TetrisGame;
 use local_ip_address::local_ip;
 use piston::MouseButton;
+use piston::UpdateArgs;
 use piston_window::Key;
-use ui_tetris::interactive_widget_manager::InteractiveWidgetManager;
+use ui_tetris::interactive_widget_manager::{InteractiveWidgetManager, TextType};
 use ui_tetris::HOST_PORT;
 use ui_tetris::{PlayerConfig, ViewState};
 
@@ -110,5 +111,31 @@ impl App {
                 self.widget_manager = InteractiveWidgetManager::new_join_room();
             }
         }
+    }
+
+    pub fn update(&mut self, args: &UpdateArgs) {
+        self.clock += args.dt;
+
+        if self.view_state == ViewState::Game {
+            self.game.update(args);
+            self.widget_manager
+                .set_text(TextType::Timer, self.game.get_timer_text());
+        }
+
+        self.widget_manager.update_clipboard();
+        self.widget_manager.update_from_text();
+
+        if self.widget_manager.pause_was_requested() && self.view_state == ViewState::Game {
+            self.game.toggle_pause()
+        }
+
+        if let Some(view_change_button) = self.widget_manager.requested_view_change() {
+            let view = view_change_button.requested_view_change();
+
+            if let Some(player_config) = view_change_button.requested_player_config_change() {
+                self.game.set_player_config(player_config);
+            }
+            self.set_view(view);
+        };
     }
 }

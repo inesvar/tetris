@@ -2,7 +2,7 @@
 mod player;
 mod remote;
 mod render_app;
-mod update_app;
+mod update;
 
 use crate::settings::*;
 use crate::utils::formattings::format_seconds;
@@ -238,7 +238,7 @@ impl TetrisGame {
         }
     }
 
-    fn toggle_pause(&mut self) {
+    pub(super) fn toggle_pause(&mut self) {
         if self.running == RunningState::Paused {
             println!("RESUME");
             self.send_message(OutboundMessage::Resume);

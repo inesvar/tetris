@@ -2,11 +2,8 @@
 //!
 //! [update()](App::update()) is called before each render when the game is active.
 use super::{remote::OutboundMessage, PlayerConfig, RunningState};
-use crate::app::App;
 use crate::tetris_game::TetrisGame;
 use piston::UpdateArgs;
-use ui_tetris::interactive_widget_manager::TextType;
-use ui_tetris::ViewState;
 
 impl TetrisGame {
     fn update_running_game(&mut self) {
@@ -76,7 +73,7 @@ impl TetrisGame {
         }
     }
 
-    fn update(&mut self, args: &UpdateArgs) {
+    pub(crate) fn update(&mut self, args: &UpdateArgs) {
         if matches!(
             self.running,
             RunningState::NotRunning | RunningState::Paused
@@ -96,33 +93,5 @@ impl TetrisGame {
         } else if self.running == RunningState::Running {
             self.update_running_game();
         }
-    }
-}
-
-impl App {
-    pub fn update(&mut self, args: &UpdateArgs) {
-        self.clock += args.dt;
-
-        if self.view_state == ViewState::Game {
-            self.game.update(args);
-            self.widget_manager
-                .set_text(TextType::Timer, self.game.get_timer_text());
-        }
-
-        self.widget_manager.update_clipboard();
-        self.widget_manager.update_from_text();
-
-        if self.widget_manager.pause_was_requested() && self.view_state == ViewState::Game {
-            self.game.toggle_pause()
-        }
-
-        if let Some(view_change_button) = self.widget_manager.requested_view_change() {
-            let view = view_change_button.requested_view_change();
-
-            if let Some(player_config) = view_change_button.requested_player_config_change() {
-                self.game.set_player_config(player_config);
-            }
-            self.set_view(view);
-        };
     }
 }
