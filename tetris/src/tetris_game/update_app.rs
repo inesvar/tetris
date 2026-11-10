@@ -2,10 +2,11 @@
 //!
 //! [update()](App::update()) is called before each render when the game is active.
 use super::{remote::OutboundMessage, PlayerConfig, RunningState};
-use crate::app::{App, ViewState};
+use crate::app::App;
 use crate::tetris_game::TetrisGame;
 use piston::UpdateArgs;
 use ui_tetris::interactive_widget_manager::{TextType, ViewChangeButton};
+use ui_tetris::ViewState;
 
 impl TetrisGame {
     fn update_running_game(&mut self) {
@@ -111,13 +112,11 @@ impl App {
         self.widget_manager.update_clipboard();
         self.widget_manager.update_from_text();
 
-        if self.widget_manager.pause_was_requested() {
-            if self.view_state == ViewState::Game {
-                self.game.toggle_pause()
-            }
+        if self.widget_manager.pause_was_requested() && self.view_state == ViewState::Game {
+            self.game.toggle_pause()
         }
 
-        let Some(result) = self.widget_manager.update_view() else {
+        let Some(result) = self.widget_manager.requested_view_change() else {
             return;
         };
 
@@ -125,6 +124,7 @@ impl App {
             ViewChangeButton::BackToMainMenu => self.set_view(ViewState::MainMenu),
             ViewChangeButton::ToSettings => self.set_view(ViewState::Settings),
             ViewChangeButton::ToCreateRoom => self.set_view(ViewState::CreateRoom),
+            ViewChangeButton::BackToGame => self.set_view(ViewState::Game),
             ViewChangeButton::ToJoinRoom => {
                 if self.game.player_config == PlayerConfig::Local {
                     self.set_view(ViewState::JoinRoom)
@@ -160,15 +160,6 @@ impl App {
                 }
                 self.set_view(ViewState::Game)
             }
-            ViewChangeButton::BackToGame => match &self.game.player_config {
-                PlayerConfig::TwoLocal => self.set_view(ViewState::Game),
-                PlayerConfig::Local => self.set_view(ViewState::Game),
-                PlayerConfig::TwoRemote {
-                    local_ip: _,
-                    remote_ip: _,
-                } => self.set_view(ViewState::Game),
-                _ => unreachable!(),
-            },
         }
     }
 }

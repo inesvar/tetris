@@ -238,7 +238,7 @@ impl InteractiveWidgetManager {
             .is_some_and(|pause_button| pause_button.has_been_pressed())
     }
 
-    pub fn update_view(&mut self) -> Option<ViewChangeButton> {
+    pub fn requested_view_change(&mut self) -> Option<ViewChangeButton> {
         for (button_type, button) in self.buttons.iter_mut() {
             if let ButtonType::ViewChange(view_change_button) = button_type {
                 if button.has_been_pressed() {

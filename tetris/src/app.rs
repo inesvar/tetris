@@ -3,10 +3,8 @@ use local_ip_address::local_ip;
 use piston::MouseButton;
 use piston_window::Key;
 use ui_tetris::interactive_widget_manager::InteractiveWidgetManager;
+use ui_tetris::ViewState;
 use ui_tetris::HOST_PORT;
-pub use view::ViewState;
-
-mod view;
 
 pub struct App {
     pub game: TetrisGame,

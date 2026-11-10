@@ -7,7 +7,7 @@ mod update_app;
 
 use crate::settings::*;
 use crate::utils::formattings::format_seconds;
-use crate::{app::ViewState, game_flow_change::GameFlowChange, once};
+use crate::{game_flow_change::GameFlowChange, once};
 use core_tetris::render::RunningState;
 use local_ip_address::local_ip;
 use piston_window::Key;
@@ -20,7 +20,7 @@ use remote::RemotePlayer;
 pub use render_app::RenderTetrisApp;
 use std::cell::RefCell;
 use std::net::TcpStream;
-use ui_tetris::{Keybindings, GUEST_PORT, HOST_PORT};
+use ui_tetris::{Keybindings, ViewState, GUEST_PORT, HOST_PORT};
 
 pub struct TetrisGame {
     local_players: Vec<LocalPlayer>, // TODO: what about storing the first two in the third ?

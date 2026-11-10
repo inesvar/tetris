@@ -9,6 +9,7 @@ mod rectangle;
 mod render;
 mod text;
 mod text_input;
+mod view;
 
 pub(crate) use constants::*;
 pub(crate) use rectangle::Rectangle;
@@ -21,3 +22,4 @@ pub use graphics::color::SILVER;
 pub use keybindings::Keybindings;
 pub use render::RenderTetrisUi;
 pub use text::Text;
+pub use view::ViewState;

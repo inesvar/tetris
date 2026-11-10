@@ -1,6 +1,6 @@
 //! Define the render function of [App].
 use super::RunningState;
-use crate::app::{App, ViewState};
+use crate::app::App;
 use crate::once;
 use crate::settings::BG_COLOR;
 use crate::tetris_game::player::LocalPlayer;
@@ -11,7 +11,8 @@ use graphics::Transformed;
 use piston::RenderArgs;
 use render_tetris::{Piston2dOpenGlRenderer, BLOCK_SIZE, DEFAULT_GRID_X};
 use ui_tetris::{
-    RenderTetrisUi, Text, DEFAULT_FONT_SIZE, DEFAULT_SCORE_TEXT_Y, DEFAULT_WINDOW_WIDTH, SILVER,
+    RenderTetrisUi, Text, ViewState, DEFAULT_FONT_SIZE, DEFAULT_SCORE_TEXT_Y, DEFAULT_WINDOW_WIDTH,
+    SILVER,
 };
 
 pub trait RenderTetrisApp: RenderTetrisPlayer + RenderTetrisUi {
