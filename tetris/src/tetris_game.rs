@@ -280,16 +280,7 @@ impl TetrisGame {
                     self.send_message(OutboundMessage::Restart);
                 }
             }
-            PlayerConfig::TwoLocal => {
-                self.running = RunningState::Starting;
-                self.clock = 0.0;
-                let mut rng = rand::rng();
-                self.settings_manager.seed = rng.random();
-                for player in &mut self.local_players {
-                    player.reset(self.settings_manager.seed);
-                }
-            }
-            PlayerConfig::Local => {
+            PlayerConfig::TwoLocal | PlayerConfig::Local => {
                 self.running = RunningState::Starting;
                 self.clock = 0.0;
                 let mut rng = rand::rng();
