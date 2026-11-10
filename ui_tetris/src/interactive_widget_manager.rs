@@ -49,7 +49,6 @@ pub enum ViewChangeButton {
     BackToMainMenu,
     BackToGame,
     ToTwoLocalGame,
-    ToPause,
 }
 
 impl fmt::Display for ViewChangeButton {
@@ -63,7 +62,6 @@ impl fmt::Display for ViewChangeButton {
             ViewChangeButton::BackToMainMenu => "Back",
             ViewChangeButton::BackToGame => "Back",
             ViewChangeButton::ToTwoLocalGame => "Two-player game",
-            ViewChangeButton::ToPause => "Pause",
         })
     }
 }
@@ -73,6 +71,7 @@ pub enum CurrentViewButton {
     CopyToClipboard,
     PasteFromClipboard,
     ToTwoRemoteGame, // TODO: that's weird...
+    ToPause,
 }
 
 impl fmt::Display for CurrentViewButton {
@@ -81,6 +80,7 @@ impl fmt::Display for CurrentViewButton {
             CurrentViewButton::CopyToClipboard => "Copy room IP",
             CurrentViewButton::PasteFromClipboard => "Paste",
             CurrentViewButton::ToTwoRemoteGame => "Join room",
+            CurrentViewButton::ToPause => "Pause",
         })
     }
 }
@@ -232,10 +232,13 @@ impl InteractiveWidgetManager {
         }
     }
 
-    pub fn update_view(&mut self) -> Option<ViewChangeButton> {
-        self.update_clipboard();
-        self.update_from_text();
+    pub fn pause_was_requested(&mut self) -> bool {
+        self.buttons
+            .get_mut(&ButtonType::CurrentView(CurrentViewButton::ToPause))
+            .is_some_and(|pause_button| pause_button.has_been_pressed())
+    }
 
+    pub fn update_view(&mut self) -> Option<ViewChangeButton> {
         for (button_type, button) in self.buttons.iter_mut() {
             if let ButtonType::ViewChange(view_change_button) = button_type {
                 if button.has_been_pressed() {

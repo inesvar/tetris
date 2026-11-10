@@ -82,7 +82,7 @@ impl InteractiveWidgetManager {
         manager.add_back_to_menu_button();
 
         manager.add_button_custom_size(
-            ViewChangeButton::ToPause,
+            CurrentViewButton::ToPause,
             (13.0 * DEFAULT_WINDOW_WIDTH) / 65.0,
             TOP_LINE_HEIGHT,
             DEFAULT_BUTTON_WIDTH / 5.0,

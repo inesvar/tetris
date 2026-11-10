@@ -108,16 +108,20 @@ impl App {
                 .set_text(TextType::Timer, self.game.get_timer_text());
         }
 
+        self.widget_manager.update_clipboard();
+        self.widget_manager.update_from_text();
+
+        if self.widget_manager.pause_was_requested() {
+            if self.view_state == ViewState::Game {
+                self.game.toggle_pause()
+            }
+        }
+
         let Some(result) = self.widget_manager.update_view() else {
             return;
         };
 
         match result {
-            ViewChangeButton::ToPause => {
-                if self.view_state == ViewState::Game {
-                    self.game.toggle_pause()
-                }
-            }
             ViewChangeButton::BackToMainMenu => self.set_view(ViewState::MainMenu),
             ViewChangeButton::ToSettings => self.set_view(ViewState::Settings),
             ViewChangeButton::ToCreateRoom => self.set_view(ViewState::CreateRoom),
