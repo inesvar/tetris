@@ -5,26 +5,33 @@ use piston::Key;
 use std::collections::HashMap;
 use ui_tetris::Keybindings;
 
-#[derive(Debug)]
-struct KeyLookup(HashMap<Key, TetrisCommand>);
+pub(super) type PistonInputCommands = InputCommands<Key>;
 
 /// Stores relevant keyboard inputs in order to output the right [TetrisCommand]s at each `update`.
-pub(super) struct InputCommands {
+pub(super) struct InputCommands<K>
+where
+    K: Eq + std::hash::Hash,
+{
+    now: u64,
     started_at: HashMap<TetrisCommand, u64>,
     // Some inputs have to be ignored. A typical example is when both right and left
     // keys are long pressed (cf Guideline 5.2 Auto-Repeat).
     temporarily_ignored: HashMap<TetrisCommand, u64>,
-    now: u64,
-    key_lookup: KeyLookup,
+    key_lookup: KeyLookup<K>,
 }
 
-impl InputCommands {
-    pub(super) fn new(keybindings: Keybindings) -> InputCommands {
-        let key_lookup = KeyLookup::from(&keybindings);
+#[derive(Debug)]
+struct KeyLookup<K>(HashMap<K, TetrisCommand>)
+where
+    K: Eq + std::hash::Hash;
+
+impl InputCommands<Key> {
+    pub(super) fn new(keybindings: Keybindings) -> Self {
+        let key_lookup = KeyLookup::<Key>::from(&keybindings);
         InputCommands {
+            now: 0,
             started_at: HashMap::new(),
             temporarily_ignored: HashMap::new(),
-            now: 0,
             key_lookup,
         }
     }
@@ -75,13 +82,12 @@ impl InputCommands {
     }
 
     pub(super) fn set_new_keybindings(&mut self, keybindings: &Keybindings) {
-        self.key_lookup = KeyLookup::from(keybindings);
+        self.key_lookup = KeyLookup::<Key>::from(keybindings);
     }
 
     fn ignore_opposite_command(&mut self, command: TetrisCommand) {
         if let Some(opposite_command) = has_opposite_command(command) {
-            let opposite_started = self.started_at.remove(&opposite_command);
-            if let Some(opposite_started_at) = opposite_started {
+            if let Some(opposite_started_at) = self.started_at.remove(&opposite_command) {
                 self.temporarily_ignored
                     .insert(opposite_command, opposite_started_at);
             }
@@ -90,8 +96,7 @@ impl InputCommands {
 
     fn unignore_opposite_command(&mut self, command: TetrisCommand) {
         if let Some(opposite_command) = has_opposite_command(command) {
-            let opposite_started = self.temporarily_ignored.remove(&opposite_command);
-            if let Some(opposite_started_at) = opposite_started {
+            if let Some(opposite_started_at) = self.temporarily_ignored.remove(&opposite_command) {
                 self.started_at
                     .insert(opposite_command, opposite_started_at);
             }
@@ -99,8 +104,8 @@ impl InputCommands {
     }
 }
 
-impl From<&Keybindings> for KeyLookup {
-    fn from(keybindings: &Keybindings) -> KeyLookup {
+impl From<&Keybindings> for KeyLookup<Key> {
+    fn from(keybindings: &Keybindings) -> Self {
         let mut lookup = HashMap::new();
         for (command, keys) in keybindings.iter() {
             for key in keys {
@@ -112,8 +117,8 @@ impl From<&Keybindings> for KeyLookup {
     }
 }
 
-impl From<&KeyLookup> for Keybindings {
-    fn from(key_lookup: &KeyLookup) -> Keybindings {
+impl From<&KeyLookup<Key>> for Keybindings {
+    fn from(key_lookup: &KeyLookup<Key>) -> Keybindings {
         let mut keybindings: HashMap<TetrisCommand, Vec<Key>> = HashMap::new();
         for (key, command) in key_lookup.iter() {
             keybindings.entry(*command).or_default().push(*key)
@@ -123,12 +128,15 @@ impl From<&KeyLookup> for Keybindings {
     }
 }
 
-impl KeyLookup {
-    pub fn get_command(&self, key: &Key) -> Option<TetrisCommand> {
+impl<K> KeyLookup<K>
+where
+    K: Eq + std::hash::Hash,
+{
+    pub fn get_command(&self, key: &K) -> Option<TetrisCommand> {
         self.0.get(key).copied()
     }
 
-    pub fn iter(&self) -> impl Iterator<Item = (&Key, &TetrisCommand)> {
+    pub fn iter(&self) -> impl Iterator<Item = (&K, &TetrisCommand)> {
         self.0.iter()
     }
 }
