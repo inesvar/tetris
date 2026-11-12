@@ -5,7 +5,7 @@ use super::{
     DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_WINDOW_HEIGHT, DEFAULT_WINDOW_WIDTH,
     GUEST_PORT, HOST_PORT,
 };
-use crate::keybindings::Keybindings;
+use crate::keybindings::PistonKeybindings;
 use arboard::Clipboard;
 use core_tetris::TetrisCommand;
 use graphics::math::Scalar;
@@ -182,8 +182,8 @@ impl InteractiveWidgetManager {
             .unwrap_or_else(|| panic!("Input {:?} not found", input_type))
     }
 
-    pub fn get_new_keybindings(&mut self, player: usize) -> Keybindings {
-        let mut keybindings_manager = Keybindings::default();
+    pub fn get_new_keybindings(&mut self, player: usize) -> PistonKeybindings {
+        let mut keybindings_manager = PistonKeybindings::default();
         for ((command, id), key_input) in self.key_inputs.iter_mut() {
             if *id != player {
                 continue;

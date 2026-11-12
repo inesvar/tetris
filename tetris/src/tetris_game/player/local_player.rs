@@ -1,13 +1,13 @@
 //! Define the general implementation of [LocalPlayer].
-use super::{input_commands::InputCommands, LocalPlayer, TetrisPlayer};
+use super::{input_commands::TetrisInputManager, LocalPlayer, TetrisPlayer};
 use crate::settings::BAG_TYPE;
 use piston::Key;
 use rand::SeedableRng;
 use rand_pcg::Pcg32;
-use ui_tetris::Keybindings;
+use ui_tetris::PistonKeybindings;
 
 impl LocalPlayer {
-    pub fn new(keybindings: Keybindings) -> Self {
+    pub fn new(keybindings: PistonKeybindings) -> Self {
         let mut rng = Pcg32::seed_from_u64(0);
         let garbage_rng = Pcg32::seed_from_u64(0);
 
@@ -15,7 +15,7 @@ impl LocalPlayer {
 
         LocalPlayer {
             player_screen,
-            keyboard: InputCommands::new(keybindings),
+            keyboard: TetrisInputManager::new(keybindings),
             freeze_frame: 0, // that's about 10 billion years at 60fps
             rng,
             garbage_rng,
@@ -34,11 +34,11 @@ impl LocalPlayer {
         &self.player_screen
     }
 
-    pub fn get_keybindings(&self) -> Keybindings {
+    pub fn get_keybindings(&self) -> PistonKeybindings {
         self.keyboard.get_keybindings()
     }
 
-    pub fn set_new_keybindings(&mut self, keybindings: &Keybindings) {
+    pub fn set_new_keybindings(&mut self, keybindings: &PistonKeybindings) {
         self.keyboard.set_new_keybindings(keybindings);
     }
 

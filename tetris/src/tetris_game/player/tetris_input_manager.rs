@@ -1,17 +1,14 @@
 //! Define `struct` [InputCommands].
 use crate::settings::{AUTO_REPEAT_DELAY, AUTO_REPEAT_SPEED};
-use core_tetris::TetrisCommand;
+use core_tetris::{TetrisCommand, TetrisInputKey};
 use piston::Key;
 use std::collections::HashMap;
 use ui_tetris::Keybindings;
 
-pub(super) type PistonInputCommands = InputCommands<Key>;
+pub(super) type PistonInputManager = TetrisInputManager<Key>;
 
 /// Stores relevant keyboard inputs in order to output the right [TetrisCommand]s at each `update`.
-pub(super) struct InputCommands<K>
-where
-    K: Eq + std::hash::Hash,
-{
+pub(super) struct TetrisInputManager<K: TetrisInputKey> {
     now: u64,
     started_at: HashMap<TetrisCommand, u64>,
     // Some inputs have to be ignored. A typical example is when both right and left
@@ -21,14 +18,12 @@ where
 }
 
 #[derive(Debug)]
-struct KeyLookup<K>(HashMap<K, TetrisCommand>)
-where
-    K: Eq + std::hash::Hash;
+struct KeyLookup<K: TetrisInputKey>(HashMap<K, TetrisCommand>);
 
-impl InputCommands<Key> {
-    pub(super) fn new(keybindings: Keybindings) -> Self {
-        let key_lookup = KeyLookup::<Key>::from(&keybindings);
-        InputCommands {
+impl<K: TetrisInputKey> TetrisInputManager<K> {
+    pub(super) fn new(keybindings: Keybindings<K>) -> Self {
+        let key_lookup = KeyLookup::<K>::from(&keybindings);
+        TetrisInputManager {
             now: 0,
             started_at: HashMap::new(),
             temporarily_ignored: HashMap::new(),
@@ -49,7 +44,7 @@ impl InputCommands<Key> {
         }
     }
 
-    pub(super) fn set_pressed(&mut self, key: Key) {
+    pub(super) fn set_pressed(&mut self, key: K) {
         if let Some(command) = self.key_lookup.get_command(&key) {
             self.started_at.insert(command, self.now);
 
@@ -57,7 +52,7 @@ impl InputCommands<Key> {
         }
     }
 
-    pub(super) fn set_released(&mut self, key: Key) {
+    pub(super) fn set_released(&mut self, key: K) {
         if let Some(command) = self.key_lookup.get_command(&key) {
             self.started_at.remove(&command);
             self.temporarily_ignored.remove(&command);
@@ -77,12 +72,12 @@ impl InputCommands<Key> {
             .map(|pressed_at| self.now.wrapping_sub(*pressed_at))
     }
 
-    pub(super) fn get_keybindings(&self) -> Keybindings {
-        Keybindings::from(&self.key_lookup)
+    pub(super) fn get_keybindings(&self) -> Keybindings<K> {
+        Keybindings::<K>::from(&self.key_lookup)
     }
 
-    pub(super) fn set_new_keybindings(&mut self, keybindings: &Keybindings) {
-        self.key_lookup = KeyLookup::<Key>::from(keybindings);
+    pub(super) fn set_new_keybindings(&mut self, keybindings: &Keybindings<K>) {
+        self.key_lookup = KeyLookup::<K>::from(keybindings);
     }
 
     fn ignore_opposite_command(&mut self, command: TetrisCommand) {
@@ -104,8 +99,8 @@ impl InputCommands<Key> {
     }
 }
 
-impl From<&Keybindings> for KeyLookup<Key> {
-    fn from(keybindings: &Keybindings) -> Self {
+impl<K: TetrisInputKey> From<&Keybindings<K>> for KeyLookup<K> {
+    fn from(keybindings: &Keybindings<K>) -> Self {
         let mut lookup = HashMap::new();
         for (command, keys) in keybindings.iter() {
             for key in keys {
@@ -117,21 +112,18 @@ impl From<&Keybindings> for KeyLookup<Key> {
     }
 }
 
-impl From<&KeyLookup<Key>> for Keybindings {
-    fn from(key_lookup: &KeyLookup<Key>) -> Keybindings {
-        let mut keybindings: HashMap<TetrisCommand, Vec<Key>> = HashMap::new();
+impl<K: TetrisInputKey> From<&KeyLookup<K>> for Keybindings<K> {
+    fn from(key_lookup: &KeyLookup<K>) -> Keybindings<K> {
+        let mut keybindings: HashMap<TetrisCommand, Vec<K>> = HashMap::new();
         for (key, command) in key_lookup.iter() {
             keybindings.entry(*command).or_default().push(*key)
         }
 
-        Keybindings::new(keybindings)
+        Keybindings::<K>::new(keybindings)
     }
 }
 
-impl<K> KeyLookup<K>
-where
-    K: Eq + std::hash::Hash,
-{
+impl<K: TetrisInputKey> KeyLookup<K> {
     pub fn get_command(&self, key: &K) -> Option<TetrisCommand> {
         self.0.get(key).copied()
     }

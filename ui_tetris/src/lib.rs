@@ -20,7 +20,7 @@ pub use constants::{
     GUEST_PORT, HOST_PORT,
 };
 pub use graphics::color::SILVER;
-pub use keybindings::Keybindings;
+pub use keybindings::{Keybindings, PistonKeybindings};
 pub use player_config::PlayerConfig;
 pub use render::RenderTetrisUi;
 pub use text::Text;

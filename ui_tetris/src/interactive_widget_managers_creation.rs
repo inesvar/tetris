@@ -8,7 +8,7 @@ use super::{
     DEFAULT_SCORE_TEXT_Y, DEFAULT_WINDOW_HEIGHT, DEFAULT_WINDOW_WIDTH, SILVER, TOP_LINE_HEIGHT,
     WINDOW_HALF_WIDTH,
 };
-use crate::keybindings::Keybindings;
+use crate::keybindings::PistonKeybindings;
 use core_tetris::TetrisCommand;
 use graphics::math::Scalar;
 use render_tetris::{BLOCK_SIZE, DEFAULT_GRID_X};
@@ -42,7 +42,7 @@ impl InteractiveWidgetManager {
     }
 
     pub fn new_settings(
-        settings: impl Iterator<Item = Keybindings>,
+        settings: impl Iterator<Item = PistonKeybindings>,
         from_game: bool,
     ) -> InteractiveWidgetManager {
         let mut manager = Self::new_tetris_view();
@@ -181,7 +181,7 @@ impl InteractiveWidgetManager {
         key_inputs: impl IntoIterator<Item = TetrisCommand>,
         player_id: usize,
         horizontal_offset: Scalar,
-        keybindings: &Keybindings,
+        keybindings: &PistonKeybindings,
     ) {
         for (index, command) in key_inputs.into_iter().enumerate() {
             let (x, y) = grid_cell_center(index, 2);
@@ -195,7 +195,7 @@ impl InteractiveWidgetManager {
         player: usize,
         center_x: Scalar,
         center_y: Scalar,
-        keybindings: &Keybindings,
+        keybindings: &PistonKeybindings,
     ) {
         let key_input = KeyInput::new_with_info(
             center_x,

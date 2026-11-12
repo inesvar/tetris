@@ -1,9 +1,9 @@
 //! Define `struct` [LocalPlayer].
-mod input_commands;
+mod tetris_input_manager;
 mod local_player;
 mod update_player;
 
-use self::input_commands::PistonInputCommands;
+use self::tetris_input_manager::PistonInputManager;
 pub use core_tetris::TetrisPlayer;
 use rand_pcg::Pcg32;
 
@@ -12,7 +12,7 @@ use rand_pcg::Pcg32;
 /// additionally handles time and I/O.
 pub struct LocalPlayer {
     player_screen: TetrisPlayer,
-    keyboard: PistonInputCommands,
+    keyboard: PistonInputManager,
     freeze_frame: u64,
     /// Random generator for the next pieces of tetromino.
     rng: Pcg32,
