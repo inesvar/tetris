@@ -1,6 +1,6 @@
 //! Define `struct` [LocalPlayer].
-mod tetris_input_manager;
 mod local_player;
+mod tetris_input_manager;
 mod update_player;
 
 use self::tetris_input_manager::PistonInputManager;

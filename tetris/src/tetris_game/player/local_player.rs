@@ -1,5 +1,5 @@
 //! Define the general implementation of [LocalPlayer].
-use super::{input_commands::TetrisInputManager, LocalPlayer, TetrisPlayer};
+use super::{tetris_input_manager::TetrisInputManager, LocalPlayer, TetrisPlayer};
 use crate::settings::BAG_TYPE;
 use piston::Key;
 use rand::SeedableRng;

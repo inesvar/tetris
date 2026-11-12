@@ -141,4 +141,106 @@ fn has_opposite_command(command: TetrisCommand) -> Option<TetrisCommand> {
     }
 }
 
-// TODO: write unit tests
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rstest::rstest;
+
+    #[rstest]
+    #[case(Keybindings::<TetrisCommand>::default())]
+    #[case(create_test_keybindings())]
+    fn no_command_should_be_applied_after_init(#[case] keybindings: Keybindings<TetrisCommand>) {
+        let instance = TetrisInputManager::new(keybindings);
+
+        for command in TetrisCommand::ALL {
+            assert!(!instance.should_apply_command(command));
+        }
+    }
+
+    fn create_test_keybindings() -> Keybindings<TetrisCommand> {
+        let values: HashMap<_, _> = TetrisCommand::ALL
+            .into_iter()
+            .map(|command| (command, vec![command]))
+            .collect();
+        Keybindings::<TetrisCommand>::new(values)
+    }
+
+    #[rstest]
+    #[case(TetrisCommand::Clockwise)]
+    #[case(TetrisCommand::Counterclockwise)]
+    fn command_should_be_applied_only_if_the_associated_key_was_pressed(
+        #[case] selected_command: TetrisCommand,
+    ) {
+        let mut instance = TetrisInputManager::new(create_test_keybindings());
+
+        instance.set_pressed(selected_command);
+
+        for command in TetrisCommand::ALL {
+            assert_eq!(
+                instance.should_apply_command(command),
+                command == selected_command
+            );
+        }
+    }
+
+    #[rstest]
+    #[case(TetrisCommand::Clockwise)]
+    #[case(TetrisCommand::Counterclockwise)]
+    fn no_command_should_be_applied_after_the_associated_key_was_released(#[case] selected_command: TetrisCommand) {
+        let mut instance = TetrisInputManager::new(create_test_keybindings());
+
+        instance.set_pressed(selected_command);
+        instance.set_released(selected_command);
+
+        assert!(!instance.should_apply_command(selected_command));
+    }
+
+    #[rstest]
+    #[case(TetrisCommand::Clockwise)]
+    #[case(TetrisCommand::Counterclockwise)]
+    #[case(TetrisCommand::HalfTurn)]
+    #[case(TetrisCommand::HardDrop)]
+    #[case(TetrisCommand::Hold)]
+    fn command_without_auto_repeat_should_be_applied_only_once(
+        #[case] selected_command: TetrisCommand,
+    ) {
+        let mut instance = TetrisInputManager::new(create_test_keybindings());
+
+        instance.set_pressed(selected_command);
+        assert!(instance.should_apply_command(selected_command));
+
+        for _ in 1..=AUTO_REPEAT_DELAY + AUTO_REPEAT_SPEED {
+            instance.update();
+            assert!(!instance.should_apply_command(selected_command));
+        }
+    }
+
+    #[rstest]
+    #[case(TetrisCommand::Right)]
+    #[case(TetrisCommand::Left)]
+    #[case(TetrisCommand::SoftDrop)]
+    fn command_with_auto_repeat_should_be_applied_again_after_delay(
+        #[case] selected_command: TetrisCommand,
+    ) {
+        let mut instance = TetrisInputManager::new(create_test_keybindings());
+
+        instance.set_pressed(selected_command);
+        assert!(instance.should_apply_command(selected_command));
+
+        for update in 1..=AUTO_REPEAT_DELAY {
+            instance.update();
+            assert_eq!(
+                instance.should_apply_command(selected_command),
+                update == AUTO_REPEAT_DELAY
+            );
+        }
+
+        for update in 1..=AUTO_REPEAT_SPEED {
+            instance.update();
+            assert_eq!(
+                instance.should_apply_command(selected_command),
+                update == AUTO_REPEAT_SPEED
+            );
+        }
+    }
+}
