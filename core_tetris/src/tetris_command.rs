@@ -55,6 +55,18 @@ impl TetrisCommand {
         Self::HAS_AUTO_REPEAT.contains(self)
     }
 
+    /// When opposing auto repeating [TetrisCommand]s are pressed down at the same time,
+    /// only the last one pressed down is taken into account.
+    ///
+    /// see Guideline 5.2 Auto-Repeat
+    pub fn opposite_auto_repeat_command(&self) -> Option<TetrisCommand> {
+        match self {
+            TetrisCommand::Left => Some(TetrisCommand::Right),
+            TetrisCommand::Right => Some(TetrisCommand::Left),
+            _ => None,
+        }
+    }
+
     pub(super) fn score(&self) -> u32 {
         match self {
             TetrisCommand::HardDrop => 2,

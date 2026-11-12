@@ -81,7 +81,7 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
     }
 
     fn ignore_opposite_command(&mut self, command: TetrisCommand) {
-        if let Some(opposite_command) = has_opposite_command(command) {
+        if let Some(opposite_command) = command.opposite_auto_repeat_command() {
             if let Some(opposite_started_at) = self.started_at.remove(&opposite_command) {
                 self.temporarily_ignored
                     .insert(opposite_command, opposite_started_at);
@@ -90,7 +90,7 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
     }
 
     fn unignore_opposite_command(&mut self, command: TetrisCommand) {
-        if let Some(opposite_command) = has_opposite_command(command) {
+        if let Some(opposite_command) = command.opposite_auto_repeat_command() {
             if let Some(opposite_started_at) = self.temporarily_ignored.remove(&opposite_command) {
                 self.started_at
                     .insert(opposite_command, opposite_started_at);
@@ -130,14 +130,6 @@ impl<K: TetrisInputKey> KeyLookup<K> {
 
     pub fn iter(&self) -> impl Iterator<Item = (&K, &TetrisCommand)> {
         self.0.iter()
-    }
-}
-
-fn has_opposite_command(command: TetrisCommand) -> Option<TetrisCommand> {
-    match command {
-        TetrisCommand::Left => Some(TetrisCommand::Right),
-        TetrisCommand::Right => Some(TetrisCommand::Left),
-        _ => None,
     }
 }
 
@@ -186,7 +178,9 @@ mod tests {
     #[rstest]
     #[case(TetrisCommand::Clockwise)]
     #[case(TetrisCommand::Counterclockwise)]
-    fn no_command_should_be_applied_after_the_associated_key_was_released(#[case] selected_command: TetrisCommand) {
+    fn no_command_should_be_applied_after_the_associated_key_was_released(
+        #[case] selected_command: TetrisCommand,
+    ) {
         let mut instance = TetrisInputManager::new(create_test_keybindings());
 
         instance.set_pressed(selected_command);
