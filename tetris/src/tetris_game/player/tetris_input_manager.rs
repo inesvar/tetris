@@ -2,10 +2,8 @@
 //!
 //! Known differences from the 2009 Tetris Guideline :
 //! - [TetrisCommand::SoftDrop] also has auto-repeat, not just [TetrisCommand::Right] and [TetrisCommand::Left]
-//! - if a key is pressed down and its opposite key is pressed down in between two [TetrisInputManager::update] calls,
-//!   the first associated [TetrisCommand] won't be carried out
 //! - when opposing auto-repeating keys are held down and one of them is released, the auto-repeat delay is only reapplied
-//!   if the direction changes, contradicting 5.2 Auto-repeat, but not play.tetris.com
+//!   if the direction changes, contradicting 5.2 Auto-repeat (but not play.tetris.com)
 use core_tetris::{TetrisCommand, TetrisInputKey};
 use piston::Key;
 use std::collections::HashMap;
@@ -83,7 +81,7 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
             None => false,
             Some(0) => true,
             Some(duration) => {
-                command.has_auto_repeat()
+                self.has_auto_repeat(command)
                     && duration
                         .checked_sub(AUTO_REPEAT_DELAY)
                         .is_some_and(|duration| duration % AUTO_REPEAT_SPEED == 0)
@@ -105,9 +103,16 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
     }
 
     fn key_is_pressed_since(&self, command: TetrisCommand) -> Option<u64> {
-        self.pressed_at
+        let pressed = self
+            .pressed_at
             .get(&command)
-            .map(|pressed_at| self.now.wrapping_sub(*pressed_at))
+            .or(self.temporarily_ignored.get(&command))?;
+
+        Some(self.now.wrapping_sub(*pressed))
+    }
+
+    fn has_auto_repeat(&self, command: TetrisCommand) -> bool {
+        command.has_auto_repeat() && self.pressed_at.contains_key(&command)
     }
 
     fn ignore_opposite_command(&mut self, command: TetrisCommand) {
@@ -192,6 +197,22 @@ mod tests {
     }
 
     #[rstest]
+    #[case(TetrisCommand::Right)]
+    #[case(TetrisCommand::Left)]
+    fn to_fix(#[case] selected_command: TetrisCommand) {
+        let mut instance = TetrisInputManager::new(create_direct_keybindings());
+
+        instance.set_released(selected_command);
+        instance.set_pressed(selected_command);
+
+        assert_eq!(instance.commands_to_apply(), vec![selected_command]);
+
+        for _ in 1..=AUTO_REPEAT_DELAY + AUTO_REPEAT_SPEED {
+            assert!(instance.commands_to_apply().is_empty());
+        }
+    }
+
+    #[rstest]
     #[case(TetrisCommand::Clockwise)]
     #[case(TetrisCommand::Counterclockwise)]
     fn a_command_should_be_applied_even_if_the_key_was_released_immediately(
@@ -203,6 +224,23 @@ mod tests {
         instance.set_released(selected_command);
 
         assert_eq!(instance.commands_to_apply(), vec![selected_command]);
+    }
+
+    #[rstest]
+    #[case(TetrisCommand::Right, TetrisCommand::Left)]
+    #[case(TetrisCommand::Left, TetrisCommand::Right)]
+    fn a_command_should_be_applied_even_if_its_opposite_was_pressed_immediately(
+        #[case] command: TetrisCommand,
+        #[case] opposite_command: TetrisCommand,
+    ) {
+        let mut instance = TetrisInputManager::new(create_direct_keybindings());
+
+        instance.set_pressed(command);
+        instance.set_pressed(opposite_command);
+
+        let commands_to_apply = instance.commands_to_apply();
+        assert!(commands_to_apply.contains(&command));
+        assert!(commands_to_apply.contains(&opposite_command));
     }
 
     #[rstest]
