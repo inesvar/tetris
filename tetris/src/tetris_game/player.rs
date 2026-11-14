@@ -1,4 +1,5 @@
 //! Define `struct` [LocalPlayer].
+mod key_lookup;
 mod local_player;
 mod tetris_input_manager;
 mod update_player;

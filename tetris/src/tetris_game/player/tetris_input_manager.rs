@@ -4,6 +4,7 @@
 //! - [TetrisCommand::SoftDrop] also has auto-repeat, not just [TetrisCommand::Right] and [TetrisCommand::Left]
 //! - when opposing auto-repeating keys are held down and one of them is released, the auto-repeat delay is only reapplied
 //!   if the direction changes, contradicting 5.2 Auto-repeat (but not play.tetris.com)
+use super::key_lookup::KeyLookup;
 use core_tetris::{TetrisCommand, TetrisInputKey};
 use piston::Key;
 use std::collections::{HashMap, HashSet};
@@ -21,9 +22,6 @@ pub(super) struct TetrisInputManager<K: TetrisInputKey> {
     pressed_down_and_ignored: HashSet<TetrisCommand>,
     key_lookup: KeyLookup<K>,
 }
-
-#[derive(Debug)]
-struct KeyLookup<K: TetrisInputKey>(HashMap<K, TetrisCommand>);
 
 const AUTO_REPEAT_DELAY: u64 = 20; // should be around 0.3s (36) according to the Guideline 5.2 Auto-repeat
 const AUTO_REPEAT_SPEED: u64 = 3; // the tetrimino should move from one side of the Matrix to the other in about 0.5s (60) according to the Guideline 5.2 Auto-repeat
@@ -116,40 +114,6 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
                 self.pressed_down.insert(opposite_command);
             }
         }
-    }
-}
-
-impl<K: TetrisInputKey> From<&Keybindings<K>> for KeyLookup<K> {
-    fn from(keybindings: &Keybindings<K>) -> Self {
-        let mut lookup = HashMap::new();
-        for (command, keys) in keybindings.iter() {
-            for key in keys {
-                lookup.insert(*key, *command);
-            }
-        }
-
-        KeyLookup(lookup)
-    }
-}
-
-impl<K: TetrisInputKey> From<&KeyLookup<K>> for Keybindings<K> {
-    fn from(key_lookup: &KeyLookup<K>) -> Keybindings<K> {
-        let mut keybindings: HashMap<TetrisCommand, Vec<K>> = HashMap::new();
-        for (key, command) in key_lookup.iter() {
-            keybindings.entry(*command).or_default().push(*key)
-        }
-
-        Keybindings::<K>::new(keybindings)
-    }
-}
-
-impl<K: TetrisInputKey> KeyLookup<K> {
-    pub fn get_command(&self, key: &K) -> Option<TetrisCommand> {
-        self.0.get(key).copied()
-    }
-
-    pub fn iter(&self) -> impl Iterator<Item = (&K, &TetrisCommand)> {
-        self.0.iter()
     }
 }
 
