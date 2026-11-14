@@ -16,7 +16,8 @@ pub(super) type PistonInputManager = TetrisInputManager<Key>;
 /// Stores relevant keyboard inputs in order to output the right [TetrisCommand]s at each `update`.
 pub(super) struct TetrisInputManager<K: TetrisInputKey> {
     now: u64,
-    started_at: HashMap<TetrisCommand, u64>,
+    pressed_at: HashMap<TetrisCommand, u64>,
+    released: Vec<TetrisCommand>,
     // Some inputs have to be ignored. A typical example is when both right and left
     // keys are long pressed (cf Guideline 5.2 Auto-Repeat).
     temporarily_ignored: HashMap<TetrisCommand, u64>,
@@ -34,7 +35,8 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
         let key_lookup = KeyLookup::<K>::from(&keybindings);
         TetrisInputManager {
             now: 0,
-            started_at: HashMap::new(),
+            pressed_at: HashMap::new(),
+            released: Vec::new(),
             temporarily_ignored: HashMap::new(),
             key_lookup,
         }
@@ -55,7 +57,7 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
 
     pub(super) fn set_pressed(&mut self, key: K) {
         if let Some(command) = self.key_lookup.get_command(&key) {
-            self.started_at.insert(command, self.now);
+            self.pressed_at.insert(command, self.now);
 
             self.ignore_opposite_command(command);
         }
@@ -63,20 +65,26 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
 
     pub(super) fn set_released(&mut self, key: K) {
         if let Some(command) = self.key_lookup.get_command(&key) {
-            self.started_at.remove(&command);
-            self.temporarily_ignored.remove(&command);
-
-            self.unignore_opposite_command(command);
+            self.released.push(command);
         }
     }
 
     /// Increments the timer count.
     pub(super) fn update(&mut self) {
+        let mut released = Vec::new();
+        std::mem::swap(&mut released, &mut self.released);
+        for command in released {
+            self.pressed_at.remove(&command);
+            self.temporarily_ignored.remove(&command);
+
+            self.unignore_opposite_command(command);
+        }
+
         self.now = self.now.wrapping_add(1);
     }
 
     fn key_is_pressed_since(&self, command: TetrisCommand) -> Option<u64> {
-        self.started_at
+        self.pressed_at
             .get(&command)
             .map(|pressed_at| self.now.wrapping_sub(*pressed_at))
     }
@@ -91,7 +99,7 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
 
     fn ignore_opposite_command(&mut self, command: TetrisCommand) {
         if let Some(opposite_command) = command.opposite_auto_repeat_command() {
-            if let Some(opposite_started_at) = self.started_at.remove(&opposite_command) {
+            if let Some(opposite_started_at) = self.pressed_at.remove(&opposite_command) {
                 self.temporarily_ignored
                     .insert(opposite_command, opposite_started_at);
             }
@@ -101,7 +109,7 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
     fn unignore_opposite_command(&mut self, command: TetrisCommand) {
         if let Some(opposite_command) = command.opposite_auto_repeat_command() {
             if let Some(opposite_started_at) = self.temporarily_ignored.remove(&opposite_command) {
-                self.started_at
+                self.pressed_at
                     .insert(opposite_command, opposite_started_at);
             }
         }
@@ -150,11 +158,16 @@ mod tests {
     #[rstest]
     #[case(Keybindings::<TetrisCommand>::default())]
     #[case(create_test_keybindings())]
-    fn no_command_should_be_applied_after_init(#[case] keybindings: Keybindings<TetrisCommand>) {
-        let instance = TetrisInputManager::new(keybindings);
+    fn no_command_should_be_applied_while_no_keys_are_pressed(
+        #[case] keybindings: Keybindings<TetrisCommand>,
+    ) {
+        let mut instance = TetrisInputManager::new(keybindings);
 
-        for command in TetrisCommand::ALL {
-            assert!(!instance.should_apply_command(command));
+        for _ in 0..=AUTO_REPEAT_DELAY + AUTO_REPEAT_SPEED {
+            for command in TetrisCommand::ALL {
+                assert!(!instance.should_apply_command(command));
+            }
+            instance.update();
         }
     }
 
@@ -187,7 +200,7 @@ mod tests {
     #[rstest]
     #[case(TetrisCommand::Clockwise)]
     #[case(TetrisCommand::Counterclockwise)]
-    fn no_command_should_be_applied_after_the_associated_key_was_released(
+    fn command_should_be_applied_even_if_released_happened_before_next_update(
         #[case] selected_command: TetrisCommand,
     ) {
         let mut instance = TetrisInputManager::new(create_test_keybindings());
@@ -195,7 +208,7 @@ mod tests {
         instance.set_pressed(selected_command);
         instance.set_released(selected_command);
 
-        assert!(!instance.should_apply_command(selected_command));
+        assert!(instance.should_apply_command(selected_command));
     }
 
     #[rstest]
