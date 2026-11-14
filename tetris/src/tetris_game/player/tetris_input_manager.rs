@@ -1,5 +1,11 @@
-//! Define `struct` [InputCommands].
-use crate::settings::{AUTO_REPEAT_DELAY, AUTO_REPEAT_SPEED};
+//! Define `struct` [TetrisInputManager].
+//!
+//! Known differences from the 2009 Tetris Guideline :
+//! - [TetrisCommand::SoftDrop] also has auto-repeat, not just [TetrisCommand::Right] and [TetrisCommand::Left]
+//! - if a key is pressed and released in between two [TetrisInputManager::update] calls,
+//!   the associated [TetrisCommand] won't be carried out
+//! - if a key is pressed down and its opposite key is pressed down in between two [TetrisInputManager::update] calls,
+//!   the first associated [TetrisCommand] won't be carried out
 use core_tetris::{TetrisCommand, TetrisInputKey};
 use piston::Key;
 use std::collections::HashMap;
@@ -19,6 +25,9 @@ pub(super) struct TetrisInputManager<K: TetrisInputKey> {
 
 #[derive(Debug)]
 struct KeyLookup<K: TetrisInputKey>(HashMap<K, TetrisCommand>);
+
+const AUTO_REPEAT_DELAY: u64 = 20; // should be around 0.3s (36) according to the Guideline 5.2 Auto-repeat
+const AUTO_REPEAT_SPEED: u64 = 3; // the tetrimino should move from one side of the Matrix to the other in about 0.5s (60) according to the Guideline 5.2 Auto-repeat
 
 impl<K: TetrisInputKey> TetrisInputManager<K> {
     pub(super) fn new(keybindings: Keybindings<K>) -> Self {
