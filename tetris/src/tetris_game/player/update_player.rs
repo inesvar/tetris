@@ -10,16 +10,14 @@ impl LocalPlayer {
         freeze: u64,
     ) -> Result<u32, GameOverError> {
         let mut garbage_to_send = 0;
-        for command in TetrisCommand::ALL {
-            if self.keyboard.should_apply_command(command) {
-                garbage_to_send += self.player_screen.apply_player_move(
-                    command,
-                    &mut self.rng,
-                    &mut self.garbage_rng,
-                )?;
-                if command == TetrisCommand::HardDrop {
-                    self.freeze_frame = frame_counter.wrapping_sub(1);
-                }
+        for command in self.keyboard.commands_to_apply() {
+            garbage_to_send += self.player_screen.apply_player_move(
+                command,
+                &mut self.rng,
+                &mut self.garbage_rng,
+            )?;
+            if command == TetrisCommand::HardDrop {
+                self.freeze_frame = frame_counter.wrapping_sub(1);
             }
         }
 
@@ -39,8 +37,6 @@ impl LocalPlayer {
                 &mut self.garbage_rng,
             )?;
         }
-
-        self.keyboard.update();
 
         Ok(garbage_to_send)
     }

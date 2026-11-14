@@ -2,8 +2,6 @@
 //!
 //! Known differences from the 2009 Tetris Guideline :
 //! - [TetrisCommand::SoftDrop] also has auto-repeat, not just [TetrisCommand::Right] and [TetrisCommand::Left]
-//! - if a key is pressed and released in between two [TetrisInputManager::update] calls,
-//!   the associated [TetrisCommand] won't be carried out
 //! - if a key is pressed down and its opposite key is pressed down in between two [TetrisInputManager::update] calls,
 //!   the first associated [TetrisCommand] won't be carried out
 use core_tetris::{TetrisCommand, TetrisInputKey};
@@ -42,17 +40,16 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
         }
     }
 
-    pub(super) fn should_apply_command(&self, command: TetrisCommand) -> bool {
-        match self.key_is_pressed_since(command) {
-            None => false,
-            Some(0) => true,
-            Some(duration) => {
-                command.has_auto_repeat()
-                    && duration
-                        .checked_sub(AUTO_REPEAT_DELAY)
-                        .is_some_and(|duration| duration % AUTO_REPEAT_SPEED == 0)
-            }
-        }
+    pub(super) fn commands_to_apply(&mut self) -> Vec<TetrisCommand> {
+        let commands = TetrisCommand::ALL
+            .iter()
+            .copied()
+            .filter(|command| self.should_apply_command(*command))
+            .collect();
+
+        self.update();
+
+        commands
     }
 
     pub(super) fn set_pressed(&mut self, key: K) {
@@ -69,8 +66,28 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
         }
     }
 
-    /// Increments the timer count.
-    pub(super) fn update(&mut self) {
+    pub(super) fn get_keybindings(&self) -> Keybindings<K> {
+        Keybindings::<K>::from(&self.key_lookup)
+    }
+
+    pub(super) fn set_new_keybindings(&mut self, keybindings: &Keybindings<K>) {
+        self.key_lookup = KeyLookup::<K>::from(keybindings);
+    }
+
+    fn should_apply_command(&self, command: TetrisCommand) -> bool {
+        match self.key_is_pressed_since(command) {
+            None => false,
+            Some(0) => true,
+            Some(duration) => {
+                command.has_auto_repeat()
+                    && duration
+                        .checked_sub(AUTO_REPEAT_DELAY)
+                        .is_some_and(|duration| duration % AUTO_REPEAT_SPEED == 0)
+            }
+        }
+    }
+
+    fn update(&mut self) {
         let mut released = Vec::new();
         std::mem::swap(&mut released, &mut self.released);
         for command in released {
@@ -87,14 +104,6 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
         self.pressed_at
             .get(&command)
             .map(|pressed_at| self.now.wrapping_sub(*pressed_at))
-    }
-
-    pub(super) fn get_keybindings(&self) -> Keybindings<K> {
-        Keybindings::<K>::from(&self.key_lookup)
-    }
-
-    pub(super) fn set_new_keybindings(&mut self, keybindings: &Keybindings<K>) {
-        self.key_lookup = KeyLookup::<K>::from(keybindings);
     }
 
     fn ignore_opposite_command(&mut self, command: TetrisCommand) {
@@ -157,26 +166,13 @@ mod tests {
 
     #[rstest]
     #[case(Keybindings::<TetrisCommand>::default())]
-    #[case(create_test_keybindings())]
-    fn no_command_should_be_applied_while_no_keys_are_pressed(
+    #[case(create_direct_keybindings())]
+    fn no_command_should_be_applied_if_no_keys_were_pressed(
         #[case] keybindings: Keybindings<TetrisCommand>,
     ) {
         let mut instance = TetrisInputManager::new(keybindings);
 
-        for _ in 0..=AUTO_REPEAT_DELAY + AUTO_REPEAT_SPEED {
-            for command in TetrisCommand::ALL {
-                assert!(!instance.should_apply_command(command));
-            }
-            instance.update();
-        }
-    }
-
-    fn create_test_keybindings() -> Keybindings<TetrisCommand> {
-        let values: HashMap<_, _> = TetrisCommand::ALL
-            .into_iter()
-            .map(|command| (command, vec![command]))
-            .collect();
-        Keybindings::<TetrisCommand>::new(values)
+        assert!(instance.commands_to_apply().is_empty());
     }
 
     #[rstest]
@@ -185,30 +181,25 @@ mod tests {
     fn command_should_be_applied_only_if_the_associated_key_was_pressed(
         #[case] selected_command: TetrisCommand,
     ) {
-        let mut instance = TetrisInputManager::new(create_test_keybindings());
+        let mut instance = TetrisInputManager::new(create_direct_keybindings());
 
         instance.set_pressed(selected_command);
 
-        for command in TetrisCommand::ALL {
-            assert_eq!(
-                instance.should_apply_command(command),
-                command == selected_command
-            );
-        }
+        assert_eq!(instance.commands_to_apply(), vec![selected_command]);
     }
 
     #[rstest]
     #[case(TetrisCommand::Clockwise)]
     #[case(TetrisCommand::Counterclockwise)]
-    fn command_should_be_applied_even_if_released_happened_before_next_update(
+    fn command_should_be_applied_even_if_it_was_released_before_the_next_update(
         #[case] selected_command: TetrisCommand,
     ) {
-        let mut instance = TetrisInputManager::new(create_test_keybindings());
+        let mut instance = TetrisInputManager::new(create_direct_keybindings());
 
         instance.set_pressed(selected_command);
         instance.set_released(selected_command);
 
-        assert!(instance.should_apply_command(selected_command));
+        assert_eq!(instance.commands_to_apply(), vec![selected_command]);
     }
 
     #[rstest]
@@ -220,14 +211,13 @@ mod tests {
     fn command_without_auto_repeat_should_be_applied_only_once(
         #[case] selected_command: TetrisCommand,
     ) {
-        let mut instance = TetrisInputManager::new(create_test_keybindings());
+        let mut instance = TetrisInputManager::new(create_direct_keybindings());
 
         instance.set_pressed(selected_command);
-        assert!(instance.should_apply_command(selected_command));
+        assert_eq!(instance.commands_to_apply(), vec![selected_command]);
 
         for _ in 1..=AUTO_REPEAT_DELAY + AUTO_REPEAT_SPEED {
-            instance.update();
-            assert!(!instance.should_apply_command(selected_command));
+            assert!(instance.commands_to_apply().is_empty());
         }
     }
 
@@ -238,25 +228,27 @@ mod tests {
     fn command_with_auto_repeat_should_be_applied_again_after_delay(
         #[case] selected_command: TetrisCommand,
     ) {
-        let mut instance = TetrisInputManager::new(create_test_keybindings());
+        let mut instance = TetrisInputManager::new(create_direct_keybindings());
 
         instance.set_pressed(selected_command);
-        assert!(instance.should_apply_command(selected_command));
+        assert_eq!(instance.commands_to_apply(), vec![selected_command]);
 
-        for update in 1..=AUTO_REPEAT_DELAY {
-            instance.update();
-            assert_eq!(
-                instance.should_apply_command(selected_command),
-                update == AUTO_REPEAT_DELAY
-            );
+        for _ in 1..AUTO_REPEAT_DELAY {
+            assert!(instance.commands_to_apply().is_empty());
         }
+        assert_eq!(instance.commands_to_apply(), vec![selected_command]);
 
-        for update in 1..=AUTO_REPEAT_SPEED {
-            instance.update();
-            assert_eq!(
-                instance.should_apply_command(selected_command),
-                update == AUTO_REPEAT_SPEED
-            );
+        for _ in 1..AUTO_REPEAT_SPEED {
+            assert!(instance.commands_to_apply().is_empty());
         }
+        assert_eq!(instance.commands_to_apply(), vec![selected_command]);
+    }
+
+    fn create_direct_keybindings() -> Keybindings<TetrisCommand> {
+        let values: HashMap<_, _> = TetrisCommand::ALL
+            .into_iter()
+            .map(|command| (command, vec![command]))
+            .collect();
+        Keybindings::<TetrisCommand>::new(values)
     }
 }
