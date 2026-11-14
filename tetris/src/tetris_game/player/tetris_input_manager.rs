@@ -15,10 +15,10 @@ pub(super) type PistonInputManager = TetrisInputManager<Key>;
 pub(super) struct TetrisInputManager<K: TetrisInputKey> {
     now: u64,
     pressed_at: HashMap<TetrisCommand, u64>,
+    pressed_down: HashSet<TetrisCommand>,
     // Some inputs have to be ignored. A typical example is when both right and left
     // keys are long pressed (cf Guideline 5.2 Auto-Repeat).
-    pressed_at_with_auto_repeat_disabled: HashMap<TetrisCommand, u64>,
-    released: HashSet<TetrisCommand>,
+    pressed_down_and_ignored: HashSet<TetrisCommand>,
     key_lookup: KeyLookup<K>,
 }
 
@@ -34,8 +34,8 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
         TetrisInputManager {
             now: 0,
             pressed_at: HashMap::new(),
-            pressed_at_with_auto_repeat_disabled: HashMap::new(),
-            released: HashSet::new(),
+            pressed_down: HashSet::new(),
+            pressed_down_and_ignored: HashSet::new(),
             key_lookup,
         }
     }
@@ -47,7 +47,8 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
             .filter(|command| self.should_apply_command(*command))
             .collect();
 
-        self.update();
+        // println!("commands_to_apply {:?}", commands);
+        self.now = self.now.wrapping_add(1);
 
         commands
     }
@@ -55,7 +56,7 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
     pub(super) fn set_pressed(&mut self, key: K) {
         if let Some(command) = self.key_lookup.get_command(&key) {
             self.pressed_at.insert(command, self.now);
-            self.released.take(&command);
+            self.pressed_down.insert(command);
 
             self.ignore_opposite_command(command);
         }
@@ -63,7 +64,10 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
 
     pub(super) fn set_released(&mut self, key: K) {
         if let Some(command) = self.key_lookup.get_command(&key) {
-            self.released.insert(command);
+            self.pressed_down.remove(&command);
+            self.pressed_down_and_ignored.remove(&command);
+
+            self.unignore_opposite_command(command);
         }
     }
 
@@ -78,61 +82,38 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
 
 impl<K: TetrisInputKey> TetrisInputManager<K> {
     fn should_apply_command(&self, command: TetrisCommand) -> bool {
-        match self.key_is_pressed_since(command) {
+        // println!("should_apply_command {:?} {:?}", command, self.pressed_at.get(&command));
+        match self.pressed_at.get(&command) {
             None => false,
-            Some(0) => true,
-            Some(duration) => {
-                self.has_auto_repeat(command)
-                    && duration
+            Some(a) if *a == self.now => true,
+            Some(pressed_at) => {
+                self.is_auto_repeated(command)
+                    && self
+                        .now
+                        .wrapping_sub(*pressed_at)
                         .checked_sub(AUTO_REPEAT_DELAY)
                         .is_some_and(|duration| duration % AUTO_REPEAT_SPEED == 0)
             }
         }
     }
 
-    fn update(&mut self) {
-        let mut released = HashSet::new();
-        std::mem::swap(&mut released, &mut self.released);
-        for command in released {
-            self.pressed_at.remove(&command);
-            self.pressed_at_with_auto_repeat_disabled.remove(&command);
-
-            self.unignore_opposite_command(command);
-        }
-
-        self.now = self.now.wrapping_add(1);
-    }
-
-    fn key_is_pressed_since(&self, command: TetrisCommand) -> Option<u64> {
-        let pressed = self
-            .pressed_at
-            .get(&command)
-            .or(self.pressed_at_with_auto_repeat_disabled.get(&command))?;
-
-        Some(self.now.wrapping_sub(*pressed))
-    }
-
-    fn has_auto_repeat(&self, command: TetrisCommand) -> bool {
-        command.has_auto_repeat() && self.pressed_at.contains_key(&command)
+    fn is_auto_repeated(&self, command: TetrisCommand) -> bool {
+        command.has_auto_repeat() && self.pressed_down.contains(&command)
     }
 
     fn ignore_opposite_command(&mut self, command: TetrisCommand) {
         if let Some(opposite_command) = command.opposite_auto_repeat_command() {
-            if let Some(opposite_started_at) = self.pressed_at.remove(&opposite_command) {
-                self.pressed_at_with_auto_repeat_disabled
-                    .insert(opposite_command, opposite_started_at);
+            if self.pressed_down.remove(&opposite_command) {
+                self.pressed_down_and_ignored.insert(opposite_command);
             }
         }
     }
 
     fn unignore_opposite_command(&mut self, command: TetrisCommand) {
         if let Some(opposite_command) = command.opposite_auto_repeat_command() {
-            if self
-                .pressed_at_with_auto_repeat_disabled
-                .remove(&opposite_command)
-                .is_some()
-            {
-                self.pressed_at.insert(opposite_command, self.now);
+            if self.pressed_down_and_ignored.remove(&opposite_command) {
+                self.pressed_at.insert(opposite_command, self.now); // that's what happens in play.tetris.com
+                self.pressed_down.insert(opposite_command);
             }
         }
     }
