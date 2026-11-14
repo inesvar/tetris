@@ -4,6 +4,8 @@
 //! - [TetrisCommand::SoftDrop] also has auto-repeat, not just [TetrisCommand::Right] and [TetrisCommand::Left]
 //! - if a key is pressed down and its opposite key is pressed down in between two [TetrisInputManager::update] calls,
 //!   the first associated [TetrisCommand] won't be carried out
+//! - when opposing auto-repeating keys are held down and one of them is released, the auto-repeat delay is only reapplied
+//!   if the direction changes, contradicting 5.2 Auto-repeat, but not play.tetris.com
 use core_tetris::{TetrisCommand, TetrisInputKey};
 use piston::Key;
 use std::collections::HashMap;
@@ -73,7 +75,9 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
     pub(super) fn set_new_keybindings(&mut self, keybindings: &Keybindings<K>) {
         self.key_lookup = KeyLookup::<K>::from(keybindings);
     }
+}
 
+impl<K: TetrisInputKey> TetrisInputManager<K> {
     fn should_apply_command(&self, command: TetrisCommand) -> bool {
         match self.key_is_pressed_since(command) {
             None => false,
@@ -117,9 +121,8 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
 
     fn unignore_opposite_command(&mut self, command: TetrisCommand) {
         if let Some(opposite_command) = command.opposite_auto_repeat_command() {
-            if let Some(opposite_started_at) = self.temporarily_ignored.remove(&opposite_command) {
-                self.pressed_at
-                    .insert(opposite_command, opposite_started_at);
+            if self.temporarily_ignored.remove(&opposite_command).is_some() {
+                self.pressed_at.insert(opposite_command, self.now);
             }
         }
     }
@@ -167,7 +170,7 @@ mod tests {
     #[rstest]
     #[case(Keybindings::<TetrisCommand>::default())]
     #[case(create_direct_keybindings())]
-    fn no_command_should_be_applied_if_no_keys_were_pressed(
+    fn no_command_should_be_applied_if_no_keys_are_pressed(
         #[case] keybindings: Keybindings<TetrisCommand>,
     ) {
         let mut instance = TetrisInputManager::new(keybindings);
@@ -178,7 +181,7 @@ mod tests {
     #[rstest]
     #[case(TetrisCommand::Clockwise)]
     #[case(TetrisCommand::Counterclockwise)]
-    fn command_should_be_applied_only_if_the_associated_key_was_pressed(
+    fn a_command_should_be_applied_only_if_the_associated_key_is_pressed(
         #[case] selected_command: TetrisCommand,
     ) {
         let mut instance = TetrisInputManager::new(create_direct_keybindings());
@@ -191,7 +194,7 @@ mod tests {
     #[rstest]
     #[case(TetrisCommand::Clockwise)]
     #[case(TetrisCommand::Counterclockwise)]
-    fn command_should_be_applied_even_if_it_was_released_before_the_next_update(
+    fn a_command_should_be_applied_even_if_the_key_was_released_immediately(
         #[case] selected_command: TetrisCommand,
     ) {
         let mut instance = TetrisInputManager::new(create_direct_keybindings());
@@ -208,9 +211,7 @@ mod tests {
     #[case(TetrisCommand::HalfTurn)]
     #[case(TetrisCommand::HardDrop)]
     #[case(TetrisCommand::Hold)]
-    fn command_without_auto_repeat_should_be_applied_only_once(
-        #[case] selected_command: TetrisCommand,
-    ) {
+    fn a_regular_command_should_be_applied_only_once(#[case] selected_command: TetrisCommand) {
         let mut instance = TetrisInputManager::new(create_direct_keybindings());
 
         instance.set_pressed(selected_command);
@@ -225,9 +226,7 @@ mod tests {
     #[case(TetrisCommand::Right)]
     #[case(TetrisCommand::Left)]
     #[case(TetrisCommand::SoftDrop)]
-    fn command_with_auto_repeat_should_be_applied_again_after_delay(
-        #[case] selected_command: TetrisCommand,
-    ) {
+    fn an_auto_repeat_command_should_be_repeated(#[case] selected_command: TetrisCommand) {
         let mut instance = TetrisInputManager::new(create_direct_keybindings());
 
         instance.set_pressed(selected_command);
@@ -242,6 +241,60 @@ mod tests {
             assert!(instance.commands_to_apply().is_empty());
         }
         assert_eq!(instance.commands_to_apply(), vec![selected_command]);
+    }
+
+    #[rstest]
+    #[case(TetrisCommand::Right, TetrisCommand::Left)]
+    #[case(TetrisCommand::Left, TetrisCommand::Right)]
+    fn an_auto_repeat_command_silences_its_opposite_command(
+        #[case] command: TetrisCommand,
+        #[case] opposite_command: TetrisCommand,
+    ) {
+        let mut instance = TetrisInputManager::new(create_direct_keybindings());
+
+        instance.set_pressed(command);
+        // assert_eq!(instance.commands_to_apply(), vec![command]);
+        instance.commands_to_apply();
+        instance.set_pressed(opposite_command);
+        instance.commands_to_apply();
+
+        for _ in 1..AUTO_REPEAT_DELAY {
+            assert!(instance.commands_to_apply().is_empty());
+        }
+        assert_eq!(instance.commands_to_apply(), vec![opposite_command]);
+
+        for _ in 1..AUTO_REPEAT_SPEED {
+            assert!(instance.commands_to_apply().is_empty());
+        }
+        assert_eq!(instance.commands_to_apply(), vec![opposite_command]);
+    }
+
+    #[rstest]
+    #[case(TetrisCommand::Right, TetrisCommand::Left)]
+    #[case(TetrisCommand::Left, TetrisCommand::Right)]
+    fn a_silenced_auto_repeat_command_is_restored_when_the_opposite_is_released(
+        #[case] command: TetrisCommand,
+        #[case] opposite_command: TetrisCommand,
+    ) {
+        let mut instance = TetrisInputManager::new(create_direct_keybindings());
+
+        instance.set_pressed(command);
+        instance.commands_to_apply();
+        instance.set_pressed(opposite_command);
+        instance.commands_to_apply();
+
+        for _ in 1..AUTO_REPEAT_DELAY {
+            assert!(instance.commands_to_apply().is_empty());
+        }
+        assert_eq!(instance.commands_to_apply(), vec![opposite_command]);
+
+        instance.set_released(opposite_command);
+        instance.commands_to_apply();
+
+        for _ in 1..AUTO_REPEAT_DELAY {
+            assert!(instance.commands_to_apply().is_empty());
+        }
+        assert_eq!(instance.commands_to_apply(), vec![command]);
     }
 
     fn create_direct_keybindings() -> Keybindings<TetrisCommand> {
