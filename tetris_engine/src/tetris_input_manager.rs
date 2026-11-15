@@ -112,19 +112,19 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
     }
 
     fn ignore_opposite_command(&mut self, command: TetrisCommand) {
-        if let Some(opposite_command) = command.opposite_auto_repeat_command() {
-            if self.pressed_down.remove(&opposite_command) {
-                self.pressed_down_and_ignored.insert(opposite_command);
-            }
+        if let Some(opposite_command) = command.opposite_auto_repeat_command()
+            && self.pressed_down.remove(&opposite_command)
+        {
+            self.pressed_down_and_ignored.insert(opposite_command);
         }
     }
 
     fn unignore_opposite_command(&mut self, command: TetrisCommand) {
-        if let Some(opposite_command) = command.opposite_auto_repeat_command() {
-            if self.pressed_down_and_ignored.remove(&opposite_command) {
-                self.pressed_at.insert(opposite_command, self.now); // that's what happens in play.tetris.com
-                self.pressed_down.insert(opposite_command);
-            }
+        if let Some(opposite_command) = command.opposite_auto_repeat_command()
+            && self.pressed_down_and_ignored.remove(&opposite_command)
+        {
+            self.pressed_at.insert(opposite_command, self.now); // that's what happens in play.tetris.com
+            self.pressed_down.insert(opposite_command);
         }
     }
 }
