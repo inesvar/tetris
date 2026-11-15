@@ -7,30 +7,7 @@ use piston::UpdateArgs;
 
 impl TetrisGame {
     fn update_running_game(&mut self) {
-        self.frame_counter = self.frame_counter.wrapping_add(1);
-        // update the falling speed and freeze speed
-        match self.clock {
-            i if i <= 30.0 => {
-                self.fall_speed_divide = 50;
-                self.freeze = 50
-            }
-            i if i <= 60.0 => {
-                self.fall_speed_divide = 40;
-                self.freeze = 50
-            }
-            i if i <= 90.0 => {
-                self.fall_speed_divide = 30;
-                self.freeze = 50
-            }
-            i if i <= 120.0 => {
-                self.fall_speed_divide = 20;
-                self.freeze = 50
-            }
-            _ => {
-                self.fall_speed_divide = 15;
-                self.freeze = 50
-            }
-        }
+        self.tetris_engine.update(self.clock);
 
         if let PlayerConfig::TwoRemote {
             local_ip: _,
@@ -49,7 +26,7 @@ impl TetrisGame {
         // update
         let mut garbage_to_send = Vec::new();
         for local_player in &mut self.local_players {
-            let res = local_player.update(self.frame_counter, self.fall_speed_divide, self.freeze);
+            let res = local_player.update(&self.tetris_engine);
             let Ok(garbage) = res else {
                 self.game_over();
                 return;

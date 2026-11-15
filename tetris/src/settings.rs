@@ -17,8 +17,6 @@ pub const BG_COLOR: graphics::types::Color = [0.1, 0.1, 0.1, 1.0];
 /*           APP PARAMETERS             */
 /****************************************/
 
-pub const FALL_SPEED_DIVIDE: u64 = 50;
-pub const FREEZE: u64 = 50;
 // not setable in the UI
 pub const RESTART_KEYS: [Key; 1] = [Key::R];
 pub const PAUSE_KEYS: [Key; 1] = [Key::P];

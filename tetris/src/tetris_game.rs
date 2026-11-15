@@ -17,8 +17,7 @@ use remote::RemotePlayer;
 pub use render_app::RenderTetrisApp;
 use std::cell::RefCell;
 use std::net::TcpStream;
-use tetris_engine::Keybindings;
-use tetris_engine::LocalPlayer;
+use tetris_engine::{Keybindings, LocalPlayer, TetrisEngine};
 use ui_tetris::{PlayerConfig, ViewState, GUEST_PORT, HOST_PORT};
 
 pub struct TetrisGame {
@@ -31,9 +30,7 @@ pub struct TetrisGame {
     is_host: bool,         // TODO: there should be a kind of "network manager handling this"
     pub clock: f64,
     settings_manager: Settings,
-    pub fall_speed_divide: u64, // TODO: that's more of a tetris engine responsibility ?
-    pub freeze: u64,            // TODO: that's more of a tetris engine responsibility ?
-    pub frame_counter: u64,
+    tetris_engine: TetrisEngine,
 }
 
 impl TetrisGame {
@@ -49,6 +46,8 @@ impl TetrisGame {
 
         let settings_manager = Settings::new(seed);
 
+        let tetris_engine = TetrisEngine::default();
+
         TetrisGame {
             local_players: players,
             remote_player: rem_players,
@@ -59,9 +58,7 @@ impl TetrisGame {
             is_host,
             settings_manager,
             clock: 0.0,
-            fall_speed_divide: FALL_SPEED_DIVIDE,
-            freeze: FREEZE,
-            frame_counter: 0,
+            tetris_engine,
         }
     }
 

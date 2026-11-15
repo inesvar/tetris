@@ -1,5 +1,5 @@
 //! Define `struct` [LocalPlayer].
-use super::{Keybindings, TetrisInputManager};
+use super::{Keybindings, TetrisEngine, TetrisInputManager};
 use core_tetris::{
     GameOverError, TetrisCommand, TetrisInputKey, TetrisPlayer, TetrisPlayerConfiguration,
 };
@@ -36,12 +36,7 @@ impl<K: TetrisInputKey> LocalPlayer<K> {
     }
 
     /// Returns either garbage lines to send out or [GameOverError].
-    pub fn update(
-        &mut self,
-        frame_counter: u64,
-        fall_speed_divide: u64,
-        freeze: u64,
-    ) -> Result<u32, GameOverError> {
+    pub fn update(&mut self, tetris_engine: &TetrisEngine) -> Result<u32, GameOverError> {
         let mut garbage_to_send = 0;
         for command in self.keyboard.commands_to_apply() {
             garbage_to_send += self.player_screen.apply_player_move(
@@ -50,20 +45,22 @@ impl<K: TetrisInputKey> LocalPlayer<K> {
                 &mut self.garbage_rng,
             )?;
             if command == TetrisCommand::HardDrop {
-                self.freeze_frame = frame_counter.wrapping_sub(1);
+                self.freeze_frame = tetris_engine.frame_counter.wrapping_sub(1);
             }
         }
 
-        if frame_counter.is_multiple_of(fall_speed_divide)
+        if tetris_engine
+            .frame_counter
+            .is_multiple_of(tetris_engine.fall_speed_divide)
             && !self.player_screen.apply_gravity()
-            && self.freeze_frame < frame_counter
+            && self.freeze_frame < tetris_engine.frame_counter
         {
             // if the tetromino just reached the bottom, update the freeze_frame
-            self.freeze_frame = frame_counter + freeze;
+            self.freeze_frame = tetris_engine.frame_counter + tetris_engine.freeze;
         }
 
         // Freeze the tetromino if it reached the bottom previously and can't go down anymore
-        if frame_counter == self.freeze_frame && !self.player_screen.apply_gravity() {
+        if tetris_engine.frame_counter == self.freeze_frame && !self.player_screen.apply_gravity() {
             garbage_to_send += self.player_screen.apply_player_move(
                 TetrisCommand::HardDrop,
                 &mut self.rng,

@@ -7,7 +7,6 @@
 - PERF use tokio to outsource tcp comms
 - FEAT today key inputs are sent to the tetris game and mouse inputs to the app... something more flexible would be great
 - BUG the tetrominos should not change the first time the game is started...
-- CLEAN ViewState::Game should not contain a number
 - THINK understand the state machine of death and find a more readable way to write it
 - CLEAN handle all kinds of errors that aren't handled
 
