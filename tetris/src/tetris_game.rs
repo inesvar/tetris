@@ -147,7 +147,7 @@ impl TetrisGame {
         self.player_config = player_config;
     }
 
-    pub(super) fn handle_key_press_in_game(&mut self, key: Key) -> GameFlowChange {
+    pub(super) fn handle_key_press(&mut self, key: Key) -> GameFlowChange {
         if self.running == RunningState::NotRunning && RESTART_KEYS.contains(&key) {
             GameFlowChange::Restart
         } else if self.running == RunningState::Paused && PAUSE_KEYS.contains(&key) {
@@ -161,6 +161,12 @@ impl TetrisGame {
                 }
             }
             GameFlowChange::NoChange
+        }
+    }
+
+    pub fn handle_key_release(&mut self, key: Key) {
+        for player in &mut self.local_players {
+            player.handle_key_release(key);
         }
     }
 
@@ -230,21 +236,11 @@ impl TetrisGame {
         }
     }
 
-    pub fn handle_key_release(&mut self, key: Key) {
-        for player in &mut self.local_players {
-            player.handle_key_release(key);
-        }
-    }
-
     pub(super) fn toggle_pause(&mut self) {
         if self.running == RunningState::Paused {
-            println!("RESUME");
-            self.send_message(OutboundMessage::Resume);
-            self.running = RunningState::Running;
+            self.resume();
         } else if self.running == RunningState::Running {
-            println!("PAUSE");
-            self.send_message(OutboundMessage::Pause);
-            self.running = RunningState::Paused;
+            self.pause();
         }
     }
 
