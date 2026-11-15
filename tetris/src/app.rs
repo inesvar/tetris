@@ -76,6 +76,9 @@ impl App {
             "setting view from {:?} to {:?}",
             self.view_state, view_state
         );
+        if self.view_state == view_state {
+            return;
+        }
         let from_game = self.view_state == ViewState::Game;
         if from_game {
             self.game.pause();
