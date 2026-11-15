@@ -1,5 +1,6 @@
 use core_tetris::{
-    BagType, LineClear, MockRng, TetrisCommand, TetrisPlayer, TetrisResult, TetrominoKind,
+    LineClear, MockRng, TetrisCommand, TetrisPlayer, TetrisPlayerConfiguration, TetrisResult,
+    TetrominoKind,
 };
 
 #[test]
@@ -7,7 +8,7 @@ fn hold_resets() -> TetrisResult {
     let rng =
         &mut MockRng::tetromino_cycle(&[TetrominoKind::I, TetrominoKind::T, TetrominoKind::T]);
     let garbage_rng = &mut MockRng::default();
-    let mut player = TetrisPlayer::compact(rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(rng, TetrisPlayerConfiguration::without_tetromino_bag());
 
     assert_eq!(
         player.to_string(),
@@ -166,7 +167,7 @@ fn cant_hold_twice() -> TetrisResult {
     let rng =
         &mut MockRng::tetromino_cycle(&[TetrominoKind::I, TetrominoKind::T, TetrominoKind::T]);
     let garbage_rng = &mut MockRng::default();
-    let mut player = TetrisPlayer::compact(rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(rng, TetrisPlayerConfiguration::without_tetromino_bag());
 
     assert_eq!(
         player.to_string(),
@@ -291,7 +292,10 @@ fn hold_remembers() -> TetrisResult {
     ]);
     let rng = &mut MockRng::tetromino_cycle(&[TetrominoKind::T]);
     let garbage_rng = &mut MockRng::default();
-    let mut player = TetrisPlayer::compact(start_rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(
+        start_rng,
+        TetrisPlayerConfiguration::without_tetromino_bag(),
+    );
 
     assert_eq!(
         player.to_string(),

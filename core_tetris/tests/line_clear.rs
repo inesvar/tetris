@@ -1,6 +1,6 @@
 use core_tetris::{
-    BagType, LineClear, MockRng, TetrisCommand, TetrisGrid, TetrisPlayer, TetrisResult,
-    TetrominoKind,
+    LineClear, MockRng, TetrisCommand, TetrisGrid, TetrisPlayer, TetrisPlayerConfiguration,
+    TetrisResult, TetrominoKind,
 };
 use std::str::FromStr;
 
@@ -22,7 +22,12 @@ fn line_clear_from_setup() -> TetrisResult {
         "---------\n",
     ))
     .unwrap();
-    let mut player = TetrisPlayer::try_from_matrix(rng, BagType::NoBag, grid).unwrap();
+    let mut player = TetrisPlayer::try_from_matrix(
+        rng,
+        TetrisPlayerConfiguration::without_tetromino_bag(),
+        grid,
+    )
+    .unwrap();
 
     assert_eq!(
         player.to_string(),
@@ -105,7 +110,7 @@ fn line_clear_from_setup() -> TetrisResult {
 fn manual_line_clear() -> TetrisResult {
     let rng = &mut MockRng::tetromino_cycle(&[TetrominoKind::O, TetrominoKind::I]);
     let garbage_rng = &mut MockRng::default();
-    let mut player = TetrisPlayer::compact(rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(rng, TetrisPlayerConfiguration::without_tetromino_bag());
 
     assert_eq!(
         player.to_string(),

@@ -1,6 +1,6 @@
 use core_tetris::{
-    BagType, LineClear, MockRng, TetrisCommand, TetrisGrid, TetrisPlayer, TetrisResult,
-    TetrominoKind,
+    LineClear, MockRng, TetrisCommand, TetrisGrid, TetrisPlayer, TetrisPlayerConfiguration,
+    TetrisResult, TetrominoKind,
 };
 use std::str::FromStr;
 
@@ -22,7 +22,12 @@ fn almost_t_spin() -> TetrisResult {
         "----------\n",
     ))
     .unwrap();
-    let mut player = TetrisPlayer::try_from_matrix(rng, BagType::NoBag, grid).unwrap();
+    let mut player = TetrisPlayer::try_from_matrix(
+        rng,
+        TetrisPlayerConfiguration::without_tetromino_bag(),
+        grid,
+    )
+    .unwrap();
     assert_eq!(
         player.to_string(),
         concat!(
@@ -103,7 +108,12 @@ fn t_spin_single() -> TetrisResult {
         "----------\n",
     ))
     .unwrap();
-    let mut player = TetrisPlayer::try_from_matrix(rng, BagType::NoBag, grid).unwrap();
+    let mut player = TetrisPlayer::try_from_matrix(
+        rng,
+        TetrisPlayerConfiguration::without_tetromino_bag(),
+        grid,
+    )
+    .unwrap();
     assert_eq!(
         player.to_string(),
         concat!(
@@ -184,7 +194,12 @@ fn t_spin_double_from_setup() -> TetrisResult {
         "----------\n",
     ))
     .unwrap();
-    let mut player = TetrisPlayer::try_from_matrix(rng, BagType::NoBag, grid).unwrap();
+    let mut player = TetrisPlayer::try_from_matrix(
+        rng,
+        TetrisPlayerConfiguration::without_tetromino_bag(),
+        grid,
+    )
+    .unwrap();
 
     assert_eq!(
         player.to_string(),
@@ -282,7 +297,12 @@ fn t_spin_triple_from_setup() -> TetrisResult {
         "----------\n",
     ))
     .unwrap();
-    let mut player = TetrisPlayer::try_from_matrix(rng, BagType::NoBag, grid).unwrap();
+    let mut player = TetrisPlayer::try_from_matrix(
+        rng,
+        TetrisPlayerConfiguration::without_tetromino_bag(),
+        grid,
+    )
+    .unwrap();
 
     assert_eq!(
         player.to_string(),

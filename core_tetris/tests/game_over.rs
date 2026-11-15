@@ -1,5 +1,6 @@
 use core_tetris::{
-    BagType, GameOverError, MockRng, TetrisCommand, TetrisGrid, TetrisPlayer, TetrisResult,
+    GameOverError, MockRng, TetrisCommand, TetrisGrid, TetrisPlayer, TetrisPlayerConfiguration,
+    TetrisResult,
 };
 use std::str::FromStr;
 
@@ -21,7 +22,12 @@ fn lock_out() -> TetrisResult {
         "---------\n",
     ))
     .unwrap();
-    let mut player = TetrisPlayer::try_from_matrix(rng, BagType::NoBag, grid).unwrap();
+    let mut player = TetrisPlayer::try_from_matrix(
+        rng,
+        TetrisPlayerConfiguration::without_tetromino_bag(),
+        grid,
+    )
+    .unwrap();
 
     assert_eq!(
         player.to_string(),
@@ -100,7 +106,12 @@ fn block_out() -> TetrisResult {
         "---------\n",
     ))
     .unwrap();
-    let mut player = TetrisPlayer::try_from_matrix(rng, BagType::NoBag, grid).unwrap();
+    let mut player = TetrisPlayer::try_from_matrix(
+        rng,
+        TetrisPlayerConfiguration::without_tetromino_bag(),
+        grid,
+    )
+    .unwrap();
 
     assert_eq!(
         player.to_string(),
@@ -179,7 +190,12 @@ fn top_out() -> TetrisResult {
         "---------\n",
     ))
     .unwrap();
-    let mut player = TetrisPlayer::try_from_matrix(rng, BagType::NoBag, grid).unwrap();
+    let mut player = TetrisPlayer::try_from_matrix(
+        rng,
+        TetrisPlayerConfiguration::without_tetromino_bag(),
+        grid,
+    )
+    .unwrap();
 
     assert_eq!(
         player.to_string(),

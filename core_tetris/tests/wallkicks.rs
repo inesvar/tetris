@@ -1,5 +1,6 @@
 use core_tetris::{
-    BagType, MockRng, TetrisCommand, TetrisGrid, TetrisPlayer, TetrisResult, TetrominoKind,
+    MockRng, TetrisCommand, TetrisGrid, TetrisPlayer, TetrisPlayerConfiguration, TetrisResult,
+    TetrominoKind,
 };
 use rstest::rstest;
 use std::str::FromStr;
@@ -24,7 +25,7 @@ fn off_the_right_wall(
 ) -> TetrisResult {
     let rng = &mut MockRng::tetromino_cycle(&[kind]);
     let garbage_rng = &mut MockRng::default();
-    let mut player = TetrisPlayer::compact(rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(rng, TetrisPlayerConfiguration::without_tetromino_bag());
 
     player.apply_player_move(initial_rotation, rng, garbage_rng)?;
 
@@ -61,7 +62,7 @@ fn off_the_left_wall(
 ) -> TetrisResult {
     let rng = &mut MockRng::tetromino_cycle(&[kind]);
     let garbage_rng = &mut MockRng::default();
-    let mut player = TetrisPlayer::compact(rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(rng, TetrisPlayerConfiguration::without_tetromino_bag());
 
     player.apply_player_move(initial_rotation, rng, garbage_rng)?;
 
@@ -95,7 +96,7 @@ fn off_the_floor(
 ) -> TetrisResult {
     let rng = &mut MockRng::tetromino_cycle(&[kind]);
     let garbage_rng = &mut MockRng::default();
-    let mut player = TetrisPlayer::compact(rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(rng, TetrisPlayerConfiguration::without_tetromino_bag());
 
     let mut no_wall_kick_player = player.clone();
     no_wall_kick_player.apply_player_move(rotation, rng, garbage_rng)?;
@@ -147,7 +148,12 @@ fn out_of_right_well(
         "---------\n",
     ))
     .unwrap();
-    let mut player = TetrisPlayer::try_from_matrix(rng, BagType::NoBag, grid).unwrap();
+    let mut player = TetrisPlayer::try_from_matrix(
+        rng,
+        TetrisPlayerConfiguration::without_tetromino_bag(),
+        grid,
+    )
+    .unwrap();
     let mut no_wall_kick_player = player.clone();
 
     player.apply_player_move(initial_rotation, rng, garbage_rng)?;
@@ -196,7 +202,12 @@ fn out_of_left_well(
         "---------\n",
     ))
     .unwrap();
-    let mut player = TetrisPlayer::try_from_matrix(rng, BagType::NoBag, grid).unwrap();
+    let mut player = TetrisPlayer::try_from_matrix(
+        rng,
+        TetrisPlayerConfiguration::without_tetromino_bag(),
+        grid,
+    )
+    .unwrap();
     let mut no_wall_kick_player = player.clone();
 
     player.apply_player_move(initial_rotation, rng, garbage_rng)?;

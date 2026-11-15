@@ -1,5 +1,6 @@
 use core_tetris::{
-    BagType, MockRng, TetrisCommand, TetrisGrid, TetrisPlayer, TetrisResult, TetrominoKind,
+    MockRng, TetrisCommand, TetrisGrid, TetrisPlayer, TetrisPlayerConfiguration, TetrisResult,
+    TetrominoKind,
 };
 use rstest::rstest;
 use std::str::FromStr;
@@ -13,7 +14,7 @@ fn i_off_the_right_wall_to_the_bottom(
 ) -> TetrisResult {
     let rng = &mut MockRng::tetromino_cycle(&[TetrominoKind::I]);
     let garbage_rng = &mut MockRng::garbage_cycle(&[], 0);
-    let mut player = TetrisPlayer::compact(rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(rng, TetrisPlayerConfiguration::without_tetromino_bag());
 
     assert_eq!(
         player.to_string(),
@@ -82,7 +83,7 @@ fn i_off_the_right_wall_to_the_top(
 ) -> TetrisResult {
     let rng = &mut MockRng::tetromino_cycle(&[TetrominoKind::I]);
     let garbage_rng = &mut MockRng::garbage_cycle(&[], 0);
-    let mut player = TetrisPlayer::compact(rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(rng, TetrisPlayerConfiguration::without_tetromino_bag());
 
     assert_eq!(
         player.to_string(),
@@ -151,7 +152,7 @@ fn i_off_the_left_wall_to_the_bottom(
 ) -> TetrisResult {
     let rng = &mut MockRng::tetromino_cycle(&[TetrominoKind::I]);
     let garbage_rng = &mut MockRng::default();
-    let mut player = TetrisPlayer::compact(rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(rng, TetrisPlayerConfiguration::without_tetromino_bag());
 
     assert_eq!(
         player.to_string(),
@@ -220,7 +221,7 @@ fn i_off_the_left_wall_to_the_top(
 ) -> TetrisResult {
     let rng = &mut MockRng::tetromino_cycle(&[TetrominoKind::I]);
     let garbage_rng = &mut MockRng::default();
-    let mut player = TetrisPlayer::compact(rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(rng, TetrisPlayerConfiguration::without_tetromino_bag());
 
     assert_eq!(
         player.to_string(),
@@ -289,7 +290,7 @@ fn i_off_the_floor_to_the_left(
 ) -> TetrisResult {
     let rng = &mut MockRng::tetromino_cycle(&[TetrominoKind::I]);
     let garbage_rng = &mut MockRng::default();
-    let mut player = TetrisPlayer::compact(rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(rng, TetrisPlayerConfiguration::without_tetromino_bag());
 
     assert_eq!(
         player.to_string(),
@@ -361,7 +362,7 @@ fn i_off_the_floor_to_the_right(
 ) -> TetrisResult {
     let rng = &mut MockRng::tetromino_cycle(&[TetrominoKind::I]);
     let garbage_rng = &mut MockRng::default();
-    let mut player = TetrisPlayer::compact(rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(rng, TetrisPlayerConfiguration::without_tetromino_bag());
 
     assert_eq!(
         player.to_string(),
@@ -447,7 +448,12 @@ fn i_out_of_right_well(
         "---------\n",
     ))
     .unwrap();
-    let mut player = TetrisPlayer::try_from_matrix(rng, BagType::NoBag, grid).unwrap();
+    let mut player = TetrisPlayer::try_from_matrix(
+        rng,
+        TetrisPlayerConfiguration::without_tetromino_bag(),
+        grid,
+    )
+    .unwrap();
 
     assert_eq!(
         player.to_string(),
@@ -550,7 +556,12 @@ fn i_out_of_left_well(
         "---------\n",
     ))
     .unwrap();
-    let mut player = TetrisPlayer::try_from_matrix(rng, BagType::NoBag, grid).unwrap();
+    let mut player = TetrisPlayer::try_from_matrix(
+        rng,
+        TetrisPlayerConfiguration::without_tetromino_bag(),
+        grid,
+    )
+    .unwrap();
 
     assert_eq!(
         player.to_string(),

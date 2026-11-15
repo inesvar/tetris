@@ -1,4 +1,4 @@
-use core_tetris::{BagType, GameOverError, MockRng, TetrisGrid, TetrisPlayer};
+use core_tetris::{GameOverError, MockRng, TetrisGrid, TetrisPlayer, TetrisPlayerConfiguration};
 use rstest::rstest;
 use std::str::FromStr;
 
@@ -82,7 +82,11 @@ fn grid_creation_failure(#[case] string: &str, #[case] expected_msg: &str) {
 )).unwrap())]
 fn tetris_player_creation_failure(#[case] grid: TetrisGrid) {
     assert!(matches!(
-        TetrisPlayer::try_from_matrix(&mut MockRng::default(), BagType::NoBag, grid),
+        TetrisPlayer::try_from_matrix(
+            &mut MockRng::default(),
+            TetrisPlayerConfiguration::without_tetromino_bag(),
+            grid
+        ),
         Err(GameOverError::BlockOut)
     ));
 }
