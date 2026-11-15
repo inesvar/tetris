@@ -194,21 +194,16 @@ impl TetrisGame {
         let game_flow_change = remote_player.get_last_message()?;
 
         match game_flow_change {
-            InboundMessage::GameOver => {
-                self.update_game_flow(GameFlowChange::GameOver);
-                None
-            }
-            InboundMessage::Pause => {
-                self.update_game_flow(GameFlowChange::Pause);
-                None
-            }
-            InboundMessage::Resume => {
-                self.update_game_flow(GameFlowChange::Resume);
-                Some(ViewState::Game)
-            }
-            InboundMessage::Restart => {
-                self.update_game_flow(GameFlowChange::Restart);
-                Some(ViewState::Game)
+            InboundMessage::GameFlowChange(game_flow_change) => {
+                self.update_game_flow(game_flow_change);
+                if matches!(
+                    game_flow_change,
+                    GameFlowChange::Restart | GameFlowChange::Resume
+                ) {
+                    Some(ViewState::Game)
+                } else {
+                    None
+                }
             }
             InboundMessage::Settings(new_settings) => {
                 self.settings_manager = new_settings;
@@ -252,7 +247,7 @@ impl TetrisGame {
     pub(super) fn pause(&mut self) {
         if self.running == RunningState::Running {
             println!("PAUSE");
-            self.send_message(OutboundMessage::Pause);
+            self.send_message(OutboundMessage::GameFlowChange(GameFlowChange::Pause));
             self.running = RunningState::Paused;
         }
     }
@@ -260,7 +255,7 @@ impl TetrisGame {
     fn resume(&mut self) {
         if self.running == RunningState::Paused {
             println!("RESUME");
-            self.send_message(OutboundMessage::Resume);
+            self.send_message(OutboundMessage::GameFlowChange(GameFlowChange::Resume));
             self.running = RunningState::Running;
         }
     }
@@ -274,7 +269,7 @@ impl TetrisGame {
             } => {
                 if self.is_synchronized {
                     println!("RESTART");
-                    self.send_message(OutboundMessage::Restart);
+                    self.send_message(OutboundMessage::GameFlowChange(GameFlowChange::Restart));
                     self.running = RunningState::Starting;
                     self.clock = 0.0;
                 } else if self.is_host {
@@ -283,7 +278,7 @@ impl TetrisGame {
                     self.settings_manager.seed = rng.random();
                     self.send_message(OutboundMessage::Settings(&self.settings_manager));
                 } else {
-                    self.send_message(OutboundMessage::Restart);
+                    self.send_message(OutboundMessage::GameFlowChange(GameFlowChange::Restart));
                 }
             }
             PlayerConfig::TwoLocal | PlayerConfig::Local => {
@@ -311,7 +306,7 @@ impl TetrisGame {
     /// Makes the game unactive.
     fn game_over(&mut self) {
         println!("GAMEOVER");
-        self.send_message(OutboundMessage::GameOver);
+        self.send_message(OutboundMessage::GameFlowChange(GameFlowChange::GameOver));
         self.running = RunningState::NotRunning;
         self.is_synchronized = false;
     }

@@ -1,5 +1,5 @@
 use super::InboundMessage;
-use crate::once;
+use crate::{game_flow_change::GameFlowChange, once};
 use core_tetris::{TetrisPlayer, TetrisPlayerConfiguration};
 use rand::SeedableRng;
 use rand_pcg::Pcg32;
@@ -25,7 +25,9 @@ impl RemotePlayer {
         )));
         RemotePlayer {
             screen: arc,
-            last_message: Arc::new(Mutex::new(Some(InboundMessage::GameOver))),
+            last_message: Arc::new(Mutex::new(Some(InboundMessage::GameFlowChange(
+                GameFlowChange::GameOver,
+            )))),
             garbage_to_send: Arc::new(Mutex::new(0)),
         }
     }

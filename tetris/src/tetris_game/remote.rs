@@ -5,7 +5,7 @@ mod remote_player;
 
 pub use self::remote_player::RemotePlayer;
 
-use crate::settings::Settings;
+use crate::{game_flow_change::GameFlowChange, settings::Settings};
 use core_tetris::TetrisPlayer;
 use serde::{Deserialize, Serialize};
 
@@ -23,10 +23,7 @@ use serde::{Deserialize, Serialize};
 pub enum OutboundMessage<'a> {
     TetrisPlayer((&'a TetrisPlayer, u32)), // not acknowledged as it's sent regularly
     Settings(&'a Settings),                // sent by the host of the room
-    Restart,
-    Pause,
-    Resume,
-    GameOver,
+    GameFlowChange(GameFlowChange),
     Hello(String),
     Kill,
 }
@@ -35,10 +32,7 @@ pub enum OutboundMessage<'a> {
 pub enum InboundMessage {
     TetrisPlayer((TetrisPlayer, u32)), // not acknowledged as it's sent regularly
     Settings(Settings),                // sent by the host of the room
-    Restart,
-    Pause,
-    Resume,
-    GameOver,
+    GameFlowChange(GameFlowChange),
     Hello(String),
     Kill,
 }
