@@ -9,6 +9,7 @@ edition = "2021"
 core_tetris = { path = "../core_tetris" }
 render_tetris = { path = "../render_tetris" }
 ui_tetris = { path = "../ui_tetris" }
+tetris_engine = { path = "../tetris_engine" }
 piston_window = { workspace = true }
 piston = { workspace = true }
 piston2d-graphics = { workspace = true }

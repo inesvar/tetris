@@ -1,0 +1,10 @@
+[package]
+name = "tetris_engine"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+core_tetris = { path = "../core_tetris" }
+
+[dev-dependencies]
+rstest = { workspace = true }

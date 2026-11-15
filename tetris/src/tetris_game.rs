@@ -1,4 +1,5 @@
 //! Application that handles the menu, game logic and configuration.
+mod piston_keybindings;
 mod player;
 mod remote;
 mod render_app;
@@ -9,6 +10,7 @@ use crate::utils::formattings::format_seconds;
 use crate::{game_flow_change::GameFlowChange, once};
 use core_tetris::render::RunningState;
 use local_ip_address::local_ip;
+use piston_keybindings::{PistonKeybindings, PistonKeybindingsExt};
 use piston_window::Key;
 use player::LocalPlayer;
 pub use player::TetrisPlayer;
@@ -18,7 +20,7 @@ use remote::RemotePlayer;
 pub use render_app::RenderTetrisApp;
 use std::cell::RefCell;
 use std::net::TcpStream;
-use ui_tetris::{PistonKeybindings, PlayerConfig, ViewState, GUEST_PORT, HOST_PORT};
+use ui_tetris::{PlayerConfig, ViewState, GUEST_PORT, HOST_PORT};
 
 pub struct TetrisGame {
     local_players: Vec<LocalPlayer>, // TODO: what about storing the first two in the third ?

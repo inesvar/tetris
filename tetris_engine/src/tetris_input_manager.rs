@@ -4,16 +4,13 @@
 //! - [TetrisCommand::SoftDrop] also has auto-repeat, not just [TetrisCommand::Right] and [TetrisCommand::Left]
 //! - when opposing auto-repeating keys are held down and one of them is released, the auto-repeat delay is only reapplied
 //!   if the direction changes, contradicting 5.2 Auto-repeat (but not play.tetris.com)
+use super::Keybindings;
 use super::key_lookup::KeyLookup;
 use core_tetris::{TetrisCommand, TetrisInputKey};
-use piston::Key;
 use std::collections::{HashMap, HashSet};
-use ui_tetris::Keybindings;
-
-pub(super) type PistonInputManager = TetrisInputManager<Key>;
 
 /// Stores relevant keyboard inputs in order to output the right [TetrisCommand]s at each `update`.
-pub(super) struct TetrisInputManager<K: TetrisInputKey> {
+pub struct TetrisInputManager<K: TetrisInputKey> {
     now: u32,
     pressed_at: HashMap<TetrisCommand, u32>,
     pressed_down: HashSet<TetrisCommand>,
@@ -43,7 +40,7 @@ const AUTO_REPEAT_CONFIGURATION: TetrisInputConfiguration = TetrisInputConfigura
 };
 
 impl<K: TetrisInputKey> TetrisInputManager<K> {
-    pub(super) fn new(keybindings: Keybindings<K>) -> Self {
+    pub fn new(keybindings: Keybindings<K>) -> Self {
         let key_lookup = KeyLookup::<K>::from(&keybindings);
         TetrisInputManager {
             now: 0,
@@ -55,7 +52,7 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
         }
     }
 
-    pub(super) fn commands_to_apply(&mut self) -> Vec<TetrisCommand> {
+    pub fn commands_to_apply(&mut self) -> Vec<TetrisCommand> {
         let commands = TetrisCommand::ALL
             .iter()
             .copied()
@@ -68,7 +65,7 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
         commands
     }
 
-    pub(super) fn set_pressed(&mut self, key: K) {
+    pub fn set_pressed(&mut self, key: K) {
         if let Some(command) = self.key_lookup.get_command(&key) {
             self.pressed_at.insert(command, self.now);
             self.pressed_down.insert(command);
@@ -77,7 +74,7 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
         }
     }
 
-    pub(super) fn set_released(&mut self, key: K) {
+    pub fn set_released(&mut self, key: K) {
         if let Some(command) = self.key_lookup.get_command(&key) {
             self.pressed_down.remove(&command);
             self.pressed_down_and_ignored.remove(&command);
@@ -86,11 +83,11 @@ impl<K: TetrisInputKey> TetrisInputManager<K> {
         }
     }
 
-    pub(super) fn get_keybindings(&self) -> Keybindings<K> {
+    pub fn get_keybindings(&self) -> Keybindings<K> {
         Keybindings::<K>::from(&self.key_lookup)
     }
 
-    pub(super) fn set_new_keybindings(&mut self, keybindings: &Keybindings<K>) {
+    pub fn set_new_keybindings(&mut self, keybindings: &Keybindings<K>) {
         self.key_lookup = KeyLookup::<K>::from(keybindings);
     }
 }

@@ -1,6 +1,6 @@
+use super::Keybindings;
 use core_tetris::{TetrisCommand, TetrisInputKey};
 use std::collections::HashMap;
-use ui_tetris::Keybindings;
 
 #[derive(Debug)]
 pub(super) struct KeyLookup<K: TetrisInputKey>(HashMap<K, TetrisCommand>);

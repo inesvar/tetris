@@ -5,13 +5,14 @@ use super::{
     DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_WINDOW_HEIGHT, DEFAULT_WINDOW_WIDTH,
     GUEST_PORT, HOST_PORT,
 };
-use crate::keybindings::PistonKeybindings;
 use arboard::Clipboard;
 use core_tetris::TetrisCommand;
 use graphics::math::Scalar;
 use local_ip_address::local_ip;
+use piston::Key;
 use std::collections::HashMap;
 use std::fmt;
+use tetris_engine::Keybindings;
 
 #[derive(Hash, Eq, PartialEq, Clone, Debug)]
 pub enum ButtonType {
@@ -182,8 +183,8 @@ impl InteractiveWidgetManager {
             .unwrap_or_else(|| panic!("Input {:?} not found", input_type))
     }
 
-    pub fn get_new_keybindings(&mut self, player: usize) -> PistonKeybindings {
-        let mut keybindings_manager = PistonKeybindings::default();
+    pub fn get_new_keybindings(&mut self, player: usize) -> Keybindings<Key> {
+        let mut keybindings_manager = Keybindings::<Key>::default();
         for ((command, id), key_input) in self.key_inputs.iter_mut() {
             if *id != player {
                 continue;

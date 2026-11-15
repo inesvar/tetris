@@ -1,7 +1,6 @@
 use core_tetris::TetrisCommand;
-use core_tetris::TetrisInputKey;
 use piston::Key;
-use std::collections::HashMap;
+use tetris_engine::Keybindings;
 
 const FALL_KEYS_1P: [Key; 2] = [Key::Down, Key::NumPad2];
 const HARD_DROP_KEYS_1P: [Key; 2] = [Key::Space, Key::NumPad8];
@@ -24,38 +23,13 @@ const HOLD_KEYS_2P: [Key; 2] = [Key::Space, Key::NumPadEnter];
 
 pub type PistonKeybindings = Keybindings<Key>;
 
-#[derive(Debug)]
-pub struct Keybindings<K: TetrisInputKey>(HashMap<TetrisCommand, Vec<K>>);
-
-impl<K: TetrisInputKey> Keybindings<K> {
-    pub fn new<F>(values: F) -> Self
-    where
-        HashMap<TetrisCommand, Vec<K>>: From<F>,
-    {
-        Self(HashMap::from(values))
-    }
-
-    pub fn set_keys(&mut self, key_type: TetrisCommand, new_keys: Vec<K>) {
-        self.0.insert(key_type, new_keys);
-    }
-
-    pub fn get_keys(&self, key_type: TetrisCommand) -> &[K] {
-        self.0.get(&key_type).map(Vec::as_slice).unwrap_or_default()
-    }
-
-    pub fn iter(&self) -> impl Iterator<Item = (&TetrisCommand, &Vec<K>)> {
-        self.0.iter()
-    }
+pub(super) trait PistonKeybindingsExt {
+    fn new_local() -> Self;
+    fn new_two_local(id: usize) -> Self;
 }
 
-impl<K: TetrisInputKey> Default for Keybindings<K> {
-    fn default() -> Self {
-        Self(HashMap::<TetrisCommand, Vec<K>>::default())
-    }
-}
-
-impl PistonKeybindings {
-    pub fn new_local() -> Self {
+impl PistonKeybindingsExt for PistonKeybindings {
+    fn new_local() -> Self {
         let keys = [
             (TetrisCommand::SoftDrop, Vec::from(FALL_KEYS_1P)),
             (TetrisCommand::HardDrop, Vec::from(HARD_DROP_KEYS_1P)),
@@ -73,7 +47,7 @@ impl PistonKeybindings {
         Self::new(keys)
     }
 
-    pub fn new_two_local(id: usize) -> Self {
+    fn new_two_local(id: usize) -> Self {
         let keys = if id == 0 {
             [
                 (TetrisCommand::SoftDrop, vec![FALL_KEYS_2P[0]]),
@@ -109,8 +83,7 @@ impl PistonKeybindings {
 
 #[cfg(test)]
 mod tests {
-    use super::PistonKeybindings;
-    use core_tetris::TetrisCommand;
+    use super::*;
 
     #[test]
     fn get_keys_doesnt_panic_for_absent_command() {

@@ -2542,7 +2542,16 @@ dependencies = [
  "serde",
  "serde_cbor",
  "simple-mermaid",
+ "tetris_engine",
  "ui_tetris",
+]
+
+[[package]]
+name = "tetris_engine"
+version = "0.1.0"
+dependencies = [
+ "core_tetris",
+ "rstest",
 ]
 
 [[package]]
@@ -2703,6 +2712,7 @@ dependencies = [
  "piston2d-graphics 0.45.0",
  "render_tetris",
  "rstest",
+ "tetris_engine",
 ]
 
 [[package]]
