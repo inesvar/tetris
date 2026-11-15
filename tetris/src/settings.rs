@@ -3,6 +3,7 @@ use core_tetris::BagType;
 use opengl_graphics::OpenGL;
 use piston::Key;
 use serde::{Deserialize, Serialize};
+use tetris_engine::BAG_TYPE;
 
 // Change this to OpenGL::V2_1 if not working.
 pub const OPENGL_VERSION: OpenGL = OpenGL::V4_5;
@@ -46,6 +47,5 @@ impl Settings {
     }
 }
 
-pub const BAG_TYPE: BagType = BagType::Bag7;
 // Should be between 0 and 6
 pub const NB_NEXT_TETROMINO: usize = 6;

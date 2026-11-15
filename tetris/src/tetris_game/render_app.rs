@@ -3,13 +3,13 @@ use super::RunningState;
 use crate::app::App;
 use crate::once;
 use crate::settings::BG_COLOR;
-use crate::tetris_game::player::LocalPlayer;
 use crate::tetris_game::remote::RemotePlayer;
 use crate::tetris_game::TetrisGame;
 use core_tetris::render::RenderTetrisPlayer;
 use graphics::Transformed;
-use piston::RenderArgs;
+use piston::{Key, RenderArgs};
 use render_tetris::{Piston2dOpenGlRenderer, BLOCK_SIZE, DEFAULT_GRID_X};
+use tetris_engine::LocalPlayer;
 use ui_tetris::{
     RenderTetrisUi, Text, ViewState, DEFAULT_FONT_SIZE, DEFAULT_SCORE_TEXT_Y, DEFAULT_WINDOW_WIDTH,
     SILVER,
@@ -21,7 +21,7 @@ pub trait RenderTetrisApp: RenderTetrisPlayer + RenderTetrisUi {
     fn render_tetris_game(&mut self, game: &TetrisGame);
     fn render_local_player(
         &mut self,
-        local_player: &LocalPlayer,
+        local_player: &LocalPlayer<Key>,
         state: RunningState,
         game_clock: f64,
     );
@@ -66,7 +66,7 @@ impl RenderTetrisApp for Piston2dOpenGlRenderer<'_> {
 
     fn render_local_player(
         &mut self,
-        local_player: &LocalPlayer,
+        local_player: &LocalPlayer<Key>,
         state: RunningState,
         game_clock: f64,
     ) {

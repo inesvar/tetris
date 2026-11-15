@@ -1,6 +1,5 @@
 //! Application that handles the menu, game logic and configuration.
 mod piston_keybindings_ext;
-mod player;
 mod remote;
 mod render_app;
 mod update;
@@ -12,8 +11,6 @@ use core_tetris::render::RunningState;
 use local_ip_address::local_ip;
 use piston_keybindings_ext::PistonKeybindingsExt;
 use piston_window::Key;
-use player::LocalPlayer;
-pub use player::TetrisPlayer;
 use rand::RngExt;
 pub(super) use remote::OutboundMessage;
 use remote::RemotePlayer;
@@ -21,12 +18,13 @@ pub use render_app::RenderTetrisApp;
 use std::cell::RefCell;
 use std::net::TcpStream;
 use tetris_engine::Keybindings;
+use tetris_engine::LocalPlayer;
 use ui_tetris::{PlayerConfig, ViewState, GUEST_PORT, HOST_PORT};
 
 pub struct TetrisGame {
-    local_players: Vec<LocalPlayer>, // TODO: what about storing the first two in the third ?
-    remote_player: Vec<RemotePlayer>, // TODO: what about storing the first two in the third ?
-    pub player_config: PlayerConfig, // TODO: what about storing the first two in the third ?
+    local_players: Vec<LocalPlayer<Key>>, // TODO: what about storing the first two in the third ?
+    remote_player: Vec<RemotePlayer>,     // TODO: what about storing the first two in the third ?
+    pub player_config: PlayerConfig,      // TODO: what about storing the first two in the third ?
     running: RunningState,
     tcp_stream: RefCell<Option<TcpStream>>, // TODO: there should be a kind of "network manager handling this"
     is_synchronized: bool, // TODO: there should be a kind of "network manager handling this"
@@ -45,8 +43,8 @@ impl TetrisGame {
         let is_host = false;
         let player_config = PlayerConfig::Local;
 
-        let local_player: LocalPlayer = LocalPlayer::new(Keybindings::<Key>::new_local());
-        let players: Vec<LocalPlayer> = vec![local_player];
+        let local_player: LocalPlayer<Key> = LocalPlayer::new(Keybindings::<Key>::new_local());
+        let players: Vec<LocalPlayer<Key>> = vec![local_player];
         let rem_players: Vec<RemotePlayer> = vec![];
 
         let settings_manager = Settings::new(seed);
@@ -67,7 +65,7 @@ impl TetrisGame {
         }
     }
 
-    pub(super) fn mut_local_players(&mut self) -> &mut Vec<LocalPlayer> {
+    pub(super) fn mut_local_players(&mut self) -> &mut Vec<LocalPlayer<Key>> {
         &mut self.local_players
     }
 
@@ -99,7 +97,7 @@ impl TetrisGame {
         }
 
         println!("SETTING PLAYER CONFIG {:?}", player_config);
-        let local_player: LocalPlayer;
+        let local_player: LocalPlayer<Key>;
         let remote_player: RemotePlayer;
 
         match &player_config {

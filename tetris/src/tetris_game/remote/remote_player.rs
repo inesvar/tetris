@@ -1,9 +1,6 @@
 use super::InboundMessage;
-use crate::{
-    once,
-    settings::BAG_TYPE,
-    tetris_game::{GameFlowChange, TetrisPlayer},
-};
+use crate::{once, tetris_game::GameFlowChange};
+use core_tetris::TetrisPlayer;
 use rand::SeedableRng;
 use rand_pcg::Pcg32;
 use serde::Deserialize;
@@ -12,6 +9,7 @@ use std::{
     sync::{Arc, Mutex, MutexGuard},
     thread,
 };
+use tetris_engine::BAG_TYPE;
 
 pub struct RemotePlayer {
     screen: Arc<Mutex<TetrisPlayer>>,

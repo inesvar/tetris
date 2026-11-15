@@ -5,7 +5,8 @@ mod remote_player;
 
 pub use self::remote_player::RemotePlayer;
 
-use crate::{settings::Settings, tetris_game::TetrisPlayer};
+use crate::settings::Settings;
+use core_tetris::TetrisPlayer;
 use serde::{Deserialize, Serialize};
 
 /// MessageType represents all different kinds of messages that can be sent.
