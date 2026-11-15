@@ -32,8 +32,9 @@ impl App {
 
     pub fn handle_key_press(&mut self, key: Key) {
         if self.view_state == ViewState::Game {
-            let game_flow_change = self.game.handle_key_press(key);
-            self.game.update_game_flow(game_flow_change);
+            if let Some(game_flow_change) = self.game.handle_key_press(key) {
+                self.game.update_game_flow(game_flow_change);
+            }
         }
         self.widget_manager.handle_key_press(key);
     }

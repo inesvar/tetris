@@ -12,7 +12,7 @@ use std::{
 
 pub struct RemotePlayer {
     screen: Arc<Mutex<TetrisPlayer>>,
-    game_flow_message: Arc<Mutex<GameFlowChange>>, // TODO: why GameFlowChange and not InboundMessage ? + why not queue ? messages could be lost...
+    game_flow_message: Arc<Mutex<Option<GameFlowChange>>>, // TODO: why GameFlowChange and not InboundMessage ? + why not queue ? messages could be lost...
     garbage_to_send: Arc<Mutex<u32>>,
 }
 
@@ -25,7 +25,7 @@ impl RemotePlayer {
         )));
         RemotePlayer {
             screen: arc,
-            game_flow_message: Arc::new(Mutex::new(GameFlowChange::GameOver)),
+            game_flow_message: Arc::new(Mutex::new(Some(GameFlowChange::GameOver))),
             garbage_to_send: Arc::new(Mutex::new(0)),
         }
     }
@@ -109,22 +109,22 @@ impl RemotePlayer {
     fn update_game_flow(&self, new_game_flow: GameFlowChange) {
         {
             let mut game_flow = self.game_flow_message.lock().unwrap();
-            println!("game flow change to {:?}", new_game_flow);
-            *game_flow = new_game_flow;
+            println!("game flow change from {:?} to {:?}", *game_flow, new_game_flow);
+            *game_flow = Some(new_game_flow);
         }
     }
 
     /// Returns the game_flow_message and resets it
-    pub(crate) fn get_game_flow(&self) -> GameFlowChange {
-        let mut last_game_flow: GameFlowChange = GameFlowChange::NoChange;
+    pub(crate) fn get_game_flow(&self) -> Option<GameFlowChange> {
+        let mut last_game_flow = None;
         {
             std::mem::swap(
                 &mut last_game_flow,
                 &mut self.game_flow_message.lock().unwrap(),
             );
-            if last_game_flow != GameFlowChange::NoChange {
-                println!("{last_game_flow:?} was read");
-            }
+        }
+        if last_game_flow.is_some() {
+            println!("{last_game_flow:?} was read");
         }
         last_game_flow
     }

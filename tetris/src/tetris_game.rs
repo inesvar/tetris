@@ -147,20 +147,20 @@ impl TetrisGame {
         self.player_config = player_config;
     }
 
-    pub(super) fn handle_key_press(&mut self, key: Key) -> GameFlowChange {
+    pub(super) fn handle_key_press(&mut self, key: Key) -> Option<GameFlowChange> {
         if self.running == RunningState::NotRunning && RESTART_KEYS.contains(&key) {
-            GameFlowChange::Restart
+            Some(GameFlowChange::Restart)
         } else if self.running == RunningState::Paused && PAUSE_KEYS.contains(&key) {
-            GameFlowChange::Resume
+            Some(GameFlowChange::Resume)
         } else if self.running == RunningState::Running && PAUSE_KEYS.contains(&key) {
-            GameFlowChange::Pause
+            Some(GameFlowChange::Pause)
         } else {
             if self.running == RunningState::Running {
                 for player in self.local_players.iter_mut() {
                     player.handle_key_press(key)
                 }
             }
-            GameFlowChange::NoChange
+            None
         }
     }
 
@@ -190,12 +190,9 @@ impl TetrisGame {
 
     pub(super) fn handle_remote(&mut self) -> Option<ViewState> {
         once!("handle remote was called");
-        let mut game_flow_change: GameFlowChange = GameFlowChange::NoChange;
-        for player in &self.remote_player {
-            // supposing there's only one player
-            // TODO : change this for multiple remote players
-            game_flow_change = player.get_game_flow();
-        }
+        let remote_player = self.remote_player.first()?;
+        let game_flow_change = remote_player.get_game_flow()?;
+
         match game_flow_change {
             GameFlowChange::GameOver | GameFlowChange::Pause => {
                 self.update_game_flow(game_flow_change);
@@ -232,7 +229,6 @@ impl TetrisGame {
                 )));
                 Some(ViewState::Game)
             }
-            GameFlowChange::NoChange => None,
         }
     }
 

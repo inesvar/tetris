@@ -10,5 +10,4 @@ pub enum GameFlowChange {
     GameOver,
     Sync(Settings),
     Hello(String),
-    NoChange,
 }
