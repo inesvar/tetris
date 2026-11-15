@@ -30,7 +30,7 @@ impl TetrisInputConfiguration {
     fn should_auto_repeat_be_applied(&self, duration: u32) -> bool {
         duration
             .checked_sub(self.auto_repeat_delay)
-            .is_some_and(|duration| duration % self.auto_repeat_speed == 0)
+            .is_some_and(|duration| duration.is_multiple_of(self.auto_repeat_speed))
     }
 }
 
