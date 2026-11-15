@@ -5,6 +5,7 @@ mod render_app;
 mod update;
 
 use crate::settings::*;
+use crate::tetris_game::remote::InboundMessage;
 use crate::utils::formattings::format_seconds;
 use crate::{game_flow_change::GameFlowChange, once};
 use core_tetris::render::RunningState;
@@ -184,25 +185,32 @@ impl TetrisGame {
                     self.game_over()
                 }
             }
-            _ => {}
         }
     }
 
     pub(super) fn handle_remote(&mut self) -> Option<ViewState> {
         once!("handle remote was called");
         let remote_player = self.remote_player.first()?;
-        let game_flow_change = remote_player.get_game_flow()?;
+        let game_flow_change = remote_player.get_last_message()?;
 
         match game_flow_change {
-            GameFlowChange::GameOver | GameFlowChange::Pause => {
-                self.update_game_flow(game_flow_change);
+            InboundMessage::GameOver => {
+                self.update_game_flow(GameFlowChange::GameOver);
                 None
             }
-            GameFlowChange::Resume | GameFlowChange::Restart => {
-                self.update_game_flow(game_flow_change);
+            InboundMessage::Pause => {
+                self.update_game_flow(GameFlowChange::Pause);
+                None
+            }
+            InboundMessage::Resume => {
+                self.update_game_flow(GameFlowChange::Resume);
                 Some(ViewState::Game)
             }
-            GameFlowChange::Sync(new_settings) => {
+            InboundMessage::Restart => {
+                self.update_game_flow(GameFlowChange::Restart);
+                Some(ViewState::Game)
+            }
+            InboundMessage::Settings(new_settings) => {
                 self.settings_manager = new_settings;
                 for player in &mut self.local_players {
                     player.reset(self.settings_manager.seed);
@@ -215,7 +223,7 @@ impl TetrisGame {
                 }
                 None
             }
-            GameFlowChange::Hello(remote_ip) => {
+            InboundMessage::Hello(remote_ip) => {
                 let local_ip = local_ip().unwrap().to_string() + HOST_PORT;
                 //let local_ip = "127.0.0.1".to_string() + HOST_PORT;
                 let player_config = PlayerConfig::TwoRemote {
@@ -229,6 +237,7 @@ impl TetrisGame {
                 )));
                 Some(ViewState::Game)
             }
+            _ => None,
         }
     }
 

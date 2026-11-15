@@ -1,5 +1,5 @@
 use super::InboundMessage;
-use crate::{once, tetris_game::GameFlowChange};
+use crate::once;
 use core_tetris::{TetrisPlayer, TetrisPlayerConfiguration};
 use rand::SeedableRng;
 use rand_pcg::Pcg32;
@@ -12,7 +12,7 @@ use std::{
 
 pub struct RemotePlayer {
     screen: Arc<Mutex<TetrisPlayer>>,
-    game_flow_message: Arc<Mutex<Option<GameFlowChange>>>, // TODO: why GameFlowChange and not InboundMessage ? + why not queue ? messages could be lost...
+    last_message: Arc<Mutex<Option<InboundMessage>>>, // TODO: why not queue ? messages could be lost...
     garbage_to_send: Arc<Mutex<u32>>,
 }
 
@@ -25,7 +25,7 @@ impl RemotePlayer {
         )));
         RemotePlayer {
             screen: arc,
-            game_flow_message: Arc::new(Mutex::new(Some(GameFlowChange::GameOver))),
+            last_message: Arc::new(Mutex::new(Some(InboundMessage::GameOver))),
             garbage_to_send: Arc::new(Mutex::new(0)),
         }
     }
@@ -34,11 +34,11 @@ impl RemotePlayer {
         // building a second RemotePlayer that points to the same pointees than self
         // this is necessary because self can't be moved out to another thread
         let screen = Arc::clone(&self.screen);
-        let game_flow_message = Arc::clone(&self.game_flow_message);
+        let game_flow_message = Arc::clone(&self.last_message);
         let garbage_to_send = Arc::clone(&self.garbage_to_send);
         let self_for_listener = RemotePlayer {
             screen,
-            game_flow_message,
+            last_message: game_flow_message,
             garbage_to_send,
         };
         // creating a listener in a separate thread
@@ -55,26 +55,11 @@ impl RemotePlayer {
                         InboundMessage::TetrisPlayer((new_screen, garbage_to_send)) => {
                             self_for_listener.update_screen(new_screen, garbage_to_send)
                         }
-                        InboundMessage::Settings(new_settings) => {
-                            self_for_listener.update_game_flow(GameFlowChange::Sync(new_settings));
-                        }
-                        InboundMessage::GameOver => {
-                            self_for_listener.update_game_flow(GameFlowChange::GameOver);
-                        }
-                        InboundMessage::Pause => {
-                            self_for_listener.update_game_flow(GameFlowChange::Pause);
-                        }
-                        InboundMessage::Restart => {
-                            self_for_listener.update_game_flow(GameFlowChange::Restart);
-                        }
-                        InboundMessage::Resume => {
-                            self_for_listener.update_game_flow(GameFlowChange::Resume);
-                        }
-                        InboundMessage::Hello(remote_ip) => {
-                            self_for_listener.update_game_flow(GameFlowChange::Hello(remote_ip));
-                        }
                         InboundMessage::Kill => {
                             break;
+                        }
+                        message => {
+                            self_for_listener.update_last_message(message);
                         }
                     }
                 }
@@ -106,27 +91,24 @@ impl RemotePlayer {
     }
 
     /// Updates the remote player with the game flow new message received.
-    fn update_game_flow(&self, new_game_flow: GameFlowChange) {
+    fn update_last_message(&self, message: InboundMessage) {
         {
-            let mut game_flow = self.game_flow_message.lock().unwrap();
-            println!("game flow change from {:?} to {:?}", *game_flow, new_game_flow);
-            *game_flow = Some(new_game_flow);
+            let mut last_message = self.last_message.lock().unwrap();
+            println!("game flow change from {:?} to {:?}", *last_message, message);
+            *last_message = Some(message);
         }
     }
 
     /// Returns the game_flow_message and resets it
-    pub(crate) fn get_game_flow(&self) -> Option<GameFlowChange> {
-        let mut last_game_flow = None;
+    pub(crate) fn get_last_message(&self) -> Option<InboundMessage> {
+        let mut last_message = None;
         {
-            std::mem::swap(
-                &mut last_game_flow,
-                &mut self.game_flow_message.lock().unwrap(),
-            );
+            std::mem::swap(&mut last_message, &mut self.last_message.lock().unwrap());
         }
-        if last_game_flow.is_some() {
-            println!("{last_game_flow:?} was read");
+        if last_message.is_some() {
+            println!("{last_message:?} was read");
         }
-        last_game_flow
+        last_message
     }
 
     pub(in crate::tetris_game) fn get_player(&self) -> MutexGuard<'_, TetrisPlayer> {
