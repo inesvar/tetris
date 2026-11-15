@@ -12,7 +12,6 @@ use std::{
 
 pub struct RemotePlayer {
     screen: Arc<Mutex<TetrisPlayer>>,
-    first_screen_received: Arc<Mutex<bool>>,
     game_flow_message: Arc<Mutex<GameFlowChange>>, // TODO: why GameFlowChange and not InboundMessage ? + why not queue ? messages could be lost...
     garbage_to_send: Arc<Mutex<u32>>,
 }
@@ -26,7 +25,6 @@ impl RemotePlayer {
         )));
         RemotePlayer {
             screen: arc,
-            first_screen_received: Arc::new(Mutex::new(false)),
             game_flow_message: Arc::new(Mutex::new(GameFlowChange::GameOver)),
             garbage_to_send: Arc::new(Mutex::new(0)),
         }
@@ -36,12 +34,10 @@ impl RemotePlayer {
         // building a second RemotePlayer that points to the same pointees than self
         // this is necessary because self can't be moved out to another thread
         let screen = Arc::clone(&self.screen);
-        let first_screen_received = Arc::clone(&self.first_screen_received);
         let game_flow_message = Arc::clone(&self.game_flow_message);
         let garbage_to_send = Arc::clone(&self.garbage_to_send);
         let self_for_listener = RemotePlayer {
             screen,
-            first_screen_received,
             game_flow_message,
             garbage_to_send,
         };
@@ -107,12 +103,6 @@ impl RemotePlayer {
             debug_assert_eq!(*garbage, 0);
             *garbage += garbage_to_send;
         }
-        // if this is the first new_screen received, set the first_screen_received bit
-        {
-            if !*self.first_screen_received.lock().unwrap() {
-                *self.first_screen_received.lock().unwrap() = true;
-            }
-        }
     }
 
     /// Updates the remote player with the game flow new message received.
@@ -137,10 +127,6 @@ impl RemotePlayer {
             }
         }
         last_game_flow
-    }
-
-    pub(in crate::tetris_game) fn received_first_screen(&self) -> bool {
-        *self.first_screen_received.lock().unwrap()
     }
 
     pub(in crate::tetris_game) fn get_player(&self) -> MutexGuard<'_, TetrisPlayer> {

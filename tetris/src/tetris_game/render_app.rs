@@ -82,9 +82,6 @@ impl RenderTetrisApp for Piston2dOpenGlRenderer<'_> {
     ) {
         self.render_player_score(remote_player.score());
 
-        if !remote_player.received_first_screen() {
-            return;
-        }
         {
             let screen = remote_player.get_player();
             self.display_player(&screen, state, game_clock);
