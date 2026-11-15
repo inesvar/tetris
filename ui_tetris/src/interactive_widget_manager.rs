@@ -62,7 +62,7 @@ impl fmt::Display for ViewChangeButton {
             ViewChangeButton::ToCreateRoom => "Create new room",
             ViewChangeButton::ToJoinRoom => "Join room",
             ViewChangeButton::ToSettings => "Settings",
-            ViewChangeButton::BackToMainMenu => "Back",
+            ViewChangeButton::BackToMainMenu => "Quit",
             ViewChangeButton::BackToGame => "Back",
             ViewChangeButton::ToTwoLocalGame => "Two-player game",
         })
