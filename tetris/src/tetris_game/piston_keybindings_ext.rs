@@ -21,14 +21,12 @@ const COUNTERCLOCKWISE_KEYS_2P: [Key; 2] = [Key::Q, Key::NumPad7];
 const HALF_TURN_2P: [Key; 2] = [Key::CapsLock, Key::NumPadPlus];
 const HOLD_KEYS_2P: [Key; 2] = [Key::Space, Key::NumPadEnter];
 
-pub type PistonKeybindings = Keybindings<Key>;
-
 pub(super) trait PistonKeybindingsExt {
     fn new_local() -> Self;
     fn new_two_local(id: usize) -> Self;
 }
 
-impl PistonKeybindingsExt for PistonKeybindings {
+impl PistonKeybindingsExt for Keybindings<Key> {
     fn new_local() -> Self {
         let keys = [
             (TetrisCommand::SoftDrop, Vec::from(FALL_KEYS_1P)),
@@ -87,7 +85,7 @@ mod tests {
 
     #[test]
     fn get_keys_doesnt_panic_for_absent_command() {
-        let keybindings = PistonKeybindings::new([]);
+        let keybindings = Keybindings::<Key>::new([]);
         keybindings.get_keys(TetrisCommand::Hold);
     }
 }

@@ -1,5 +1,5 @@
 //! Application that handles the menu, game logic and configuration.
-mod piston_keybindings;
+mod piston_keybindings_ext;
 mod player;
 mod remote;
 mod render_app;
@@ -10,7 +10,7 @@ use crate::utils::formattings::format_seconds;
 use crate::{game_flow_change::GameFlowChange, once};
 use core_tetris::render::RunningState;
 use local_ip_address::local_ip;
-use piston_keybindings::{PistonKeybindings, PistonKeybindingsExt};
+use piston_keybindings_ext::PistonKeybindingsExt;
 use piston_window::Key;
 use player::LocalPlayer;
 pub use player::TetrisPlayer;
@@ -20,6 +20,7 @@ use remote::RemotePlayer;
 pub use render_app::RenderTetrisApp;
 use std::cell::RefCell;
 use std::net::TcpStream;
+use tetris_engine::Keybindings;
 use ui_tetris::{PlayerConfig, ViewState, GUEST_PORT, HOST_PORT};
 
 pub struct TetrisGame {
@@ -44,7 +45,7 @@ impl TetrisGame {
         let is_host = false;
         let player_config = PlayerConfig::Local;
 
-        let local_player: LocalPlayer = LocalPlayer::new(PistonKeybindings::new_local());
+        let local_player: LocalPlayer = LocalPlayer::new(Keybindings::<Key>::new_local());
         let players: Vec<LocalPlayer> = vec![local_player];
         let rem_players: Vec<RemotePlayer> = vec![];
 
@@ -70,7 +71,7 @@ impl TetrisGame {
         &mut self.local_players
     }
 
-    pub(super) fn keybindings(&self) -> impl Iterator<Item = PistonKeybindings> + use<'_> {
+    pub(super) fn keybindings(&self) -> impl Iterator<Item = Keybindings<Key>> + use<'_> {
         self.local_players
             .iter()
             .map(|player| player.get_keybindings())
@@ -103,7 +104,7 @@ impl TetrisGame {
 
         match &player_config {
             PlayerConfig::Local => {
-                local_player = LocalPlayer::new(PistonKeybindings::new_local());
+                local_player = LocalPlayer::new(Keybindings::<Key>::new_local());
                 self.local_players = vec![local_player];
                 self.remote_player = vec![];
             }
@@ -119,7 +120,7 @@ impl TetrisGame {
                 local_ip,
                 remote_ip,
             } => {
-                local_player = LocalPlayer::new(PistonKeybindings::new_local());
+                local_player = LocalPlayer::new(Keybindings::<Key>::new_local());
                 self.local_players = vec![local_player];
                 self.tcp_stream = RefCell::new(Some(
                     TcpStream::connect(remote_ip).expect("Couldn't open tcp stream !"),
@@ -141,8 +142,8 @@ impl TetrisGame {
                 }
             }
             PlayerConfig::TwoLocal => {
-                local_player = LocalPlayer::new(PistonKeybindings::new_two_local(0));
-                let second_local = LocalPlayer::new(PistonKeybindings::new_two_local(1));
+                local_player = LocalPlayer::new(Keybindings::<Key>::new_two_local(0));
+                let second_local = LocalPlayer::new(Keybindings::<Key>::new_two_local(1));
                 self.local_players = vec![local_player, second_local];
                 self.remote_player = vec![];
             }
