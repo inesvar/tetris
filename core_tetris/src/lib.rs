@@ -95,6 +95,7 @@ mod tetris_command;
 mod tetris_grid;
 mod tetris_input_key;
 mod tetris_player;
+mod tetris_player_configuration;
 mod tetromino;
 mod tetromino_generator;
 
@@ -115,4 +116,5 @@ pub use tetris_player::TetrisPlayer;
 pub use tetromino::{Position, Tetromino, TetrominoKind};
 // currently unused, TODO: propose different constructors for TetrisPlayer
 pub use tetris_input_key::TetrisInputKey;
+pub use tetris_player_configuration::TetrisPlayerConfiguration;
 pub use tetromino_generator::BagType;

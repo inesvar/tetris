@@ -1,11 +1,12 @@
 use core_tetris::{
-    BagType, LineClear, MockRng, TetrisCommand, TetrisPlayer, TetrisResult, TetrominoKind,
+    LineClear, MockRng, TetrisCommand, TetrisPlayer, TetrisPlayerConfiguration, TetrisResult,
+    TetrominoKind,
 };
 
 fn main() -> TetrisResult {
     // ANCHOR: tetris_player_creation
     let rng = &mut MockRng::tetromino_cycle(&[TetrominoKind::T, TetrominoKind::O]);
-    let mut player = TetrisPlayer::compact(rng, BagType::NoBag);
+    let mut player = TetrisPlayer::compact(rng, TetrisPlayerConfiguration::without_tetromino_bag());
     assert_eq!(
         player.to_string(),
         concat!(

@@ -1,11 +1,10 @@
 //! Define `struct` [LocalPlayer].
 use super::{Keybindings, TetrisInputManager};
-pub use core_tetris::TetrisPlayer;
-use core_tetris::{BagType, GameOverError, TetrisCommand, TetrisInputKey};
+use core_tetris::{
+    GameOverError, TetrisCommand, TetrisInputKey, TetrisPlayer, TetrisPlayerConfiguration,
+};
 use rand::SeedableRng;
 use rand_pcg::Pcg32;
-
-pub const BAG_TYPE: BagType = BagType::Bag7;
 
 /// [LocalPlayer] is a wrapper around [TetrisPlayer].
 /// [TetrisPlayer] handles deterministic logic, while [TetrisPlayer]
@@ -25,7 +24,7 @@ impl<K: TetrisInputKey> LocalPlayer<K> {
         let mut rng = Pcg32::seed_from_u64(0);
         let garbage_rng = Pcg32::seed_from_u64(0);
 
-        let player_screen = TetrisPlayer::default(&mut rng, BAG_TYPE);
+        let player_screen = TetrisPlayer::default(&mut rng, TetrisPlayerConfiguration::default());
 
         LocalPlayer {
             player_screen,
@@ -36,6 +35,7 @@ impl<K: TetrisInputKey> LocalPlayer<K> {
         }
     }
 
+    /// Returns either garbage lines to send out or [GameOverError].
     pub fn update(
         &mut self,
         frame_counter: u64,
@@ -82,14 +82,6 @@ impl<K: TetrisInputKey> LocalPlayer<K> {
         self.keyboard.set_released(key);
     }
 
-    pub fn get_player(&self) -> &TetrisPlayer {
-        &self.player_screen
-    }
-
-    pub fn get_keybindings(&self) -> Keybindings<K> {
-        self.keyboard.get_keybindings()
-    }
-
     pub fn set_new_keybindings(&mut self, keybindings: &Keybindings<K>) {
         self.keyboard.set_new_keybindings(keybindings);
     }
@@ -102,6 +94,16 @@ impl<K: TetrisInputKey> LocalPlayer<K> {
 
     pub fn push_garbage(&mut self, completed_lines: u32) {
         self.player_screen.push_garbage(completed_lines);
+    }
+}
+
+impl<K: TetrisInputKey> LocalPlayer<K> {
+    pub fn get_player(&self) -> &TetrisPlayer {
+        &self.player_screen
+    }
+
+    pub fn get_keybindings(&self) -> Keybindings<K> {
+        self.keyboard.get_keybindings()
     }
 
     pub fn score(&self) -> u32 {

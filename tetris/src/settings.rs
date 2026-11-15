@@ -1,9 +1,8 @@
 //! Settings include sizes and colors in the UI and default keybindings.
-use core_tetris::BagType;
+use core_tetris::TetrisPlayerConfiguration;
 use opengl_graphics::OpenGL;
 use piston::Key;
 use serde::{Deserialize, Serialize};
-use tetris_engine::BAG_TYPE;
 
 // Change this to OpenGL::V2_1 if not working.
 pub const OPENGL_VERSION: OpenGL = OpenGL::V4_5;
@@ -30,22 +29,16 @@ pub const PAUSE_KEYS: [Key; 1] = [Key::P];
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 pub struct Settings {
     pub seed: u64,
-    pub bag_size: BagType,
-    pub nb_next_tetromino: usize,
+    pub player_config: TetrisPlayerConfiguration,
 }
 
 impl Settings {
     pub fn new(seed: u64) -> Settings {
-        let bag_size = BAG_TYPE;
-        let nb_next_tetromino = NB_NEXT_TETROMINO;
+        let player_config = TetrisPlayerConfiguration::default();
 
         Settings {
             seed,
-            bag_size,
-            nb_next_tetromino,
+            player_config,
         }
     }
 }
-
-// Should be between 0 and 6
-pub const NB_NEXT_TETROMINO: usize = 6;

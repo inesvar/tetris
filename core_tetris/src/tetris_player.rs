@@ -1,15 +1,11 @@
 //! Implements [TetrisPlayer].
-use crate::LineClear;
-
 use super::{
-    BagType, CircularBuffer, GameOverError, ScoreManager, TetrisCommand, TetrisGrid, TetrisResult,
-    Tetromino, TetrominoGenerator,
+    CircularBuffer, GameOverError, LineClear, ScoreManager, TetrisCommand, TetrisGrid,
+    TetrisPlayerConfiguration, TetrisResult, Tetromino, TetrominoGenerator,
 };
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 use std::fmt::Display;
-
-pub const NEXT_QUEUE_MAX_SIZE: usize = 6;
 
 /// State of a tetris player.
 ///
@@ -37,6 +33,7 @@ pub struct TetrisPlayer {
     /// Tetromino bag (used to refill the **Next Queue**).
     tetromino_bag: TetrominoGenerator,
     score_manager: ScoreManager,
+    /// [TetrisCommand::Hold] is allowed only once in between Lock-Downs
     is_hold_allowed: bool,
 }
 
@@ -68,8 +65,13 @@ impl TetrisPlayer {
     }
 
     /// Bag type.
-    pub fn bag_type(&self) -> BagType {
-        self.tetromino_bag.bag_type()
+    pub fn bag_type(&self) -> TetrisPlayerConfiguration {
+        TetrisPlayerConfiguration::new(
+            self.next_queue()
+                .as_ref()
+                .map_or_default(|buffer| buffer.size()),
+            self.tetromino_bag.bag_type(),
+        )
     }
 
     /// Last [LineClear], initialized with [LineClear::None].
@@ -88,16 +90,16 @@ impl TetrisPlayer {
     /// Creates a [TetrisPlayer]:
     /// - generating the first tetrominos using `rng` and `bag_type`;
     /// - creating a new **Matrix** using [TetrisGrid::default].
-    pub fn default<R: Rng>(rng: &mut R, bag_type: BagType) -> Self {
-        TetrisPlayer::try_from_matrix(rng, bag_type, TetrisGrid::default())
+    pub fn default<R: Rng>(rng: &mut R, config: TetrisPlayerConfiguration) -> Self {
+        TetrisPlayer::try_from_matrix(rng, config, TetrisGrid::default())
             .expect("there should be place for a tetromino to spawn in the grid")
     }
 
     /// Creates a [TetrisPlayer]:
     /// - generating the first tetrominos using `rng` and `bag_type`;
     /// - creating a new **Matrix** using [TetrisGrid::compact].
-    pub fn compact<R: Rng>(rng: &mut R, bag_type: BagType) -> Self {
-        TetrisPlayer::try_from_matrix(rng, bag_type, TetrisGrid::compact())
+    pub fn compact<R: Rng>(rng: &mut R, config: TetrisPlayerConfiguration) -> Self {
+        TetrisPlayer::try_from_matrix(rng, config, TetrisGrid::compact())
             .expect("there should be place for a tetromino to spawn in the grid")
     }
 
@@ -108,12 +110,12 @@ impl TetrisPlayer {
     /// Fails if the game is instantly lost when spawning the first tetromino.
     pub fn try_from_matrix<R: Rng>(
         rng: &mut R,
-        bag_type: BagType,
+        config: TetrisPlayerConfiguration,
         matrix: TetrisGrid,
     ) -> Result<Self, GameOverError> {
-        let mut tetromino_bag = TetrominoGenerator::new(bag_type);
+        let mut tetromino_bag = TetrominoGenerator::new(config.tetromino_bag_type);
         let mut tetromino_in_play = tetromino_bag.get(rng);
-        let next_tetrominos = tetromino_bag.get_chunk(rng, NEXT_QUEUE_MAX_SIZE);
+        let next_tetrominos = tetromino_bag.get_chunk(rng, config.next_queue_size);
         let next_queue = CircularBuffer::new(next_tetrominos);
         tetromino_in_play.enter_grid(&matrix);
 
