@@ -1,10 +1,8 @@
 use crate::tetris_game::TetrisGame;
-use local_ip_address::local_ip;
 use piston::MouseButton;
 use piston::UpdateArgs;
 use piston_window::Key;
 use ui_tetris::interactive_widget_manager::{InteractiveWidgetManager, TextType};
-use ui_tetris::HOST_PORT;
 use ui_tetris::{PlayerConfig, ViewState};
 
 pub struct App {
@@ -102,11 +100,7 @@ impl App {
                     InteractiveWidgetManager::new_tetris_game(self.game.player_config.nb_players());
             }
             ViewState::CreateRoom => {
-                /* let mut file = File::create("local_port.txt").unwrap();
-                file.write(HOST_PORT.as_bytes()).unwrap(); */
-                let local_ip = local_ip().unwrap().to_string() + HOST_PORT;
-                //let local_ip = "127.0.0.1".to_string() + HOST_PORT;
-                self.game.set_player_config(PlayerConfig::Viewer(local_ip));
+                self.game.set_player_config(PlayerConfig::Viewer);
                 self.widget_manager = InteractiveWidgetManager::new_create_room();
             }
             ViewState::JoinRoom => {

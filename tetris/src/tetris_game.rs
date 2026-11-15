@@ -104,12 +104,13 @@ impl TetrisGame {
                 self.local_players = vec![local_player];
                 self.remote_player = vec![];
             }
-            PlayerConfig::Viewer(local_ip) => {
+            PlayerConfig::Viewer => {
                 self.local_players = vec![];
                 if self.remote_player.is_empty() {
                     remote_player = RemotePlayer::new();
                     self.remote_player = vec![remote_player];
-                    self.remote_player[0].listen(local_ip);
+                    let local_ip = local_ip().unwrap().to_string() + HOST_PORT;
+                    self.remote_player[0].listen(&local_ip);
                 }
             }
             PlayerConfig::TwoRemote {
