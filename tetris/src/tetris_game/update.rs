@@ -43,10 +43,11 @@ impl TetrisGame {
             remote_ip: _,
         } = self.player_config
         {
-            self.send_message(OutboundMessage::TetrisPlayer((
-                self.local_players[0].player_data(),
-                garbage_to_send[0],
-            )));
+            self.network_manager
+                .send_message(OutboundMessage::TetrisPlayer((
+                    self.local_players[0].player_data(),
+                    garbage_to_send[0],
+                )));
         }
     }
 
@@ -65,7 +66,8 @@ impl TetrisGame {
                 self.start();
             }
             for player in &self.local_players {
-                self.send_message(OutboundMessage::TetrisPlayer((player.player_data(), 0)));
+                self.network_manager
+                    .send_message(OutboundMessage::TetrisPlayer((player.player_data(), 0)));
             }
         } else if self.running == RunningState::Running {
             self.update_running_game();

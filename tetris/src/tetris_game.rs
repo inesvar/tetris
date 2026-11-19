@@ -1,4 +1,5 @@
 //! Application that handles the menu, game logic and configuration.
+mod network_manager;
 mod piston_keybindings_ext;
 mod remote;
 mod render_app;
@@ -10,35 +11,31 @@ use crate::utils::formattings::format_seconds;
 use crate::{game_flow_change::GameFlowChange, once};
 use core_tetris::render::RunningState;
 use local_ip_address::local_ip;
+use network_manager::NetworkManager;
 use piston_keybindings_ext::PistonKeybindingsExt;
 use piston_window::Key;
 use rand::RngExt;
 pub(super) use remote::OutboundMessage;
 use remote::RemotePlayer;
 pub use render_app::RenderTetrisApp;
-use std::cell::RefCell;
-use std::net::TcpStream;
 use tetris_engine::{Keybindings, LocalPlayer, TetrisEngine};
-use ui_tetris::{PlayerConfig, ViewState, GUEST_PORT, HOST_PORT};
+use ui_tetris::{PlayerConfig, ViewState, HOST_PORT};
 
 pub struct TetrisGame {
     local_players: Vec<LocalPlayer<Key>>, // TODO: what about storing the first two in the third ?
     remote_player: Vec<RemotePlayer>,     // TODO: what about storing the first two in the third ?
     pub player_config: PlayerConfig,      // TODO: what about storing the first two in the third ?
     running: RunningState,
-    tcp_stream: RefCell<Option<TcpStream>>, // TODO: there should be a kind of "network manager handling this"
-    is_synchronized: bool, // TODO: there should be a kind of "network manager handling this"
-    is_host: bool,         // TODO: there should be a kind of "network manager handling this"
     pub clock: f64,
     settings_manager: Settings,
     tetris_engine: TetrisEngine,
+    network_manager: NetworkManager,
 }
 
 impl TetrisGame {
     pub(super) fn new() -> Self {
         let mut rng = rand::rng();
         let seed: u64 = rng.random();
-        let is_host = false;
         let player_config = PlayerConfig::Local;
 
         let local_player: LocalPlayer<Key> = LocalPlayer::new(Keybindings::<Key>::new_local());
@@ -49,17 +46,17 @@ impl TetrisGame {
 
         let tetris_engine = TetrisEngine::default();
 
+        let network_manager = NetworkManager::default();
+
         TetrisGame {
             local_players: players,
             remote_player: rem_players,
             player_config,
             running: RunningState::NotRunning,
-            tcp_stream: RefCell::new(None),
-            is_synchronized: false,
-            is_host,
             settings_manager,
             clock: 0.0,
             tetris_engine,
+            network_manager,
         }
     }
 
@@ -73,26 +70,11 @@ impl TetrisGame {
             .map(|player| player.get_keybindings())
     }
 
+    // NOT idempotent
     pub fn set_player_config(&mut self, player_config: PlayerConfig) {
         // make the game unactive
         self.running = RunningState::NotRunning;
-        // kill the previous listener
-        if let PlayerConfig::TwoRemote {
-            local_ip: _,
-            remote_ip: _,
-        } = self.player_config
-        {
-            let server: String = if self.is_host {
-                local_ip().unwrap().to_string() + HOST_PORT
-            } else {
-                local_ip().unwrap().to_string() + GUEST_PORT
-            };
-            //let local_ip = "127.0.0.1".to_string() + HOST_PORT;
-            if let Ok(stream) = TcpStream::connect(server) {
-                serde_cbor::to_writer::<TcpStream, OutboundMessage>(stream, &OutboundMessage::Kill)
-                    .unwrap();
-            }
-        }
+        self.network_manager.kill_previous_listener();
 
         println!("SETTING PLAYER CONFIG {:?}", player_config);
         let local_player: LocalPlayer<Key>;
@@ -119,23 +101,21 @@ impl TetrisGame {
             } => {
                 local_player = LocalPlayer::new(Keybindings::<Key>::new_local());
                 self.local_players = vec![local_player];
-                self.tcp_stream = RefCell::new(Some(
-                    TcpStream::connect(remote_ip).expect("Couldn't open tcp stream !"),
-                ));
                 println!("Opened TCP stream");
                 if self.remote_player.is_empty() {
                     remote_player = RemotePlayer::new();
                     self.remote_player = vec![remote_player];
                     self.remote_player[0].listen(local_ip);
                 }
-                self.is_host = local_ip.ends_with('0');
-
-                if !self.is_host {
-                    self.send_message(OutboundMessage::Hello(local_ip.to_string()));
-                    self.send_message(OutboundMessage::TetrisPlayer((
-                        self.local_players[0].player_data(),
-                        0,
-                    )));
+                self.network_manager = NetworkManager::new(local_ip, remote_ip.to_string());
+                if !self.network_manager.is_host() {
+                    self.network_manager
+                        .send_message(OutboundMessage::Hello(local_ip.to_string()));
+                    self.network_manager
+                        .send_message(OutboundMessage::TetrisPlayer((
+                            self.local_players[0].player_data(),
+                            0,
+                        )));
                 }
             }
             PlayerConfig::TwoLocal => {
@@ -211,11 +191,12 @@ impl TetrisGame {
                 for player in &mut self.local_players {
                     player.reset(self.settings_manager.seed);
                 }
-                self.is_synchronized = true;
-                if self.is_host {
+                self.network_manager.set_is_synchronized();
+                if self.network_manager.is_host() {
                     self.restart()
                 } else {
-                    self.send_message(OutboundMessage::Settings(&self.settings_manager));
+                    self.network_manager
+                        .send_message(OutboundMessage::Settings(&self.settings_manager));
                 }
                 None
             }
@@ -227,10 +208,11 @@ impl TetrisGame {
                     remote_ip,
                 };
                 self.set_player_config(player_config);
-                self.send_message(OutboundMessage::TetrisPlayer((
-                    self.local_players[0].player_data(),
-                    0,
-                )));
+                self.network_manager
+                    .send_message(OutboundMessage::TetrisPlayer((
+                        self.local_players[0].player_data(),
+                        0,
+                    )));
                 Some(ViewState::Game)
             }
             _ => None,
@@ -248,7 +230,8 @@ impl TetrisGame {
     pub(super) fn pause(&mut self) {
         if self.running == RunningState::Running {
             println!("PAUSE");
-            self.send_message(OutboundMessage::GameFlowChange(GameFlowChange::Pause));
+            self.network_manager
+                .send_message(OutboundMessage::GameFlowChange(GameFlowChange::Pause));
             self.running = RunningState::Paused;
         }
     }
@@ -256,7 +239,8 @@ impl TetrisGame {
     fn resume(&mut self) {
         if self.running == RunningState::Paused {
             println!("RESUME");
-            self.send_message(OutboundMessage::GameFlowChange(GameFlowChange::Resume));
+            self.network_manager
+                .send_message(OutboundMessage::GameFlowChange(GameFlowChange::Resume));
             self.running = RunningState::Running;
         }
     }
@@ -268,34 +252,34 @@ impl TetrisGame {
                 local_ip: _,
                 remote_ip: _,
             } => {
-                if self.is_synchronized {
+                if self.network_manager.is_synchronized() {
                     println!("RESTART");
-                    self.send_message(OutboundMessage::GameFlowChange(GameFlowChange::Restart));
-                    self.running = RunningState::Starting;
-                    self.clock = 0.0;
-                } else if self.is_host {
+                    self.network_manager
+                        .send_message(OutboundMessage::GameFlowChange(GameFlowChange::Restart));
+                } else if self.network_manager.is_host() {
                     println!("HOST SYNCHRONIZE");
                     let mut rng = rand::rng();
                     self.settings_manager.seed = rng.random();
-                    self.send_message(OutboundMessage::Settings(&self.settings_manager));
+                    self.network_manager
+                        .send_message(OutboundMessage::Settings(&self.settings_manager));
+                    return;
                 } else {
-                    self.send_message(OutboundMessage::GameFlowChange(GameFlowChange::Restart));
+                    self.network_manager
+                        .send_message(OutboundMessage::GameFlowChange(GameFlowChange::Restart));
+                    return;
                 }
             }
             PlayerConfig::TwoLocal | PlayerConfig::Local => {
-                self.running = RunningState::Starting;
-                self.clock = 0.0;
                 let mut rng = rand::rng();
                 self.settings_manager.seed = rng.random();
                 for player in &mut self.local_players {
                     player.reset(self.settings_manager.seed);
                 }
             }
-            _ => {
-                self.running = RunningState::Starting;
-                self.clock = 0.0;
-            }
+            _ => {}
         }
+        self.clock = 0.0;
+        self.running = RunningState::Starting;
     }
 
     /// Makes the game active.
@@ -307,46 +291,14 @@ impl TetrisGame {
     /// Makes the game unactive.
     fn game_over(&mut self) {
         println!("GAMEOVER");
-        self.send_message(OutboundMessage::GameFlowChange(GameFlowChange::GameOver));
         self.running = RunningState::NotRunning;
-        self.is_synchronized = false;
+        self.network_manager.set_game_over();
     }
 
     pub(super) fn get_timer_text(&self) -> String {
         match self.running {
             RunningState::Running | RunningState::Paused => format_seconds(self.clock),
             _ => format_seconds(0.0),
-        }
-    }
-
-    pub(super) fn send_message(&self, message: OutboundMessage) {
-        // Try existing connection.
-        if let Some(stream) = self.tcp_stream.borrow().as_ref() {
-            if serde_cbor::to_writer(stream, &message).is_ok() {
-                return;
-            }
-
-            println!("Existing connection died.");
-        }
-
-        // Reconnect.
-        let remote_ip = match &self.player_config {
-            PlayerConfig::TwoRemote { remote_ip, .. } => remote_ip,
-            _ => return,
-        };
-
-        match TcpStream::connect(remote_ip) {
-            Ok(stream) => {
-                println!("Reconnected.");
-                *self.tcp_stream.borrow_mut() = Some(stream);
-
-                if let Some(stream) = self.tcp_stream.borrow().as_ref() {
-                    let _ = serde_cbor::to_writer(stream, &message);
-                }
-            }
-            Err(e) => {
-                println!("Reconnect failed: {:?}", e);
-            }
         }
     }
 }
