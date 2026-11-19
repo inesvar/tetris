@@ -93,11 +93,7 @@ impl TetrisGame {
                     self.remote_player[0].listen(&self.network_manager.get_local_host_addr());
                 }
             }
-            PlayerConfig::TwoRemote {
-                is_host,
-                remote_addr,
-            } => {
-                self.network_manager = NetworkManager::new(*is_host, remote_addr.to_string());
+            PlayerConfig::TwoRemote => {
                 let local_addr = self.network_manager.get_local_addr();
                 local_player = LocalPlayer::new(Keybindings::<Key>::new_local());
                 self.local_players = vec![local_player];
@@ -169,6 +165,10 @@ impl TetrisGame {
         }
     }
 
+    pub(super) fn set_network_remote(&mut self, remote: String) {
+        self.network_manager = NetworkManager::new(false, remote);
+    }
+
     pub(super) fn handle_remote(&mut self) -> Option<ViewState> {
         once!("handle remote was called");
         let remote_player = self.remote_player.first()?;
@@ -201,10 +201,8 @@ impl TetrisGame {
                 None
             }
             InboundMessage::Hello(remote_addr) => {
-                let player_config = PlayerConfig::TwoRemote {
-                    is_host: true,
-                    remote_addr,
-                };
+                self.network_manager = NetworkManager::new(true, remote_addr);
+                let player_config = PlayerConfig::TwoRemote;
                 self.set_player_config(player_config);
                 self.network_manager
                     .send_message(OutboundMessage::TetrisPlayer((
@@ -246,10 +244,7 @@ impl TetrisGame {
     /// Starts a countdown then starts the game. Inn TwoRemote mode, sends a synchronizing message.
     pub(super) fn restart(&mut self) {
         match &self.player_config {
-            PlayerConfig::TwoRemote {
-                is_host: _,
-                remote_addr: _,
-            } => {
+            PlayerConfig::TwoRemote => {
                 if self.network_manager.is_synchronized() {
                     println!("RESTART");
                     self.network_manager

@@ -133,13 +133,8 @@ impl InteractiveWidgetManager {
             .insert(TextInputType::IpAddressInput, room_ip_input);
 
         manager.add_back_to_menu_button();
-        manager.add_central_column_buttons(
-            [
-                CurrentViewButton::ToTwoRemoteGame,
-                CurrentViewButton::PasteFromClipboard,
-            ],
-            0,
-        );
+        manager.add_central_column_buttons([ViewChangeButton::ToTwoRemoteGame], 0);
+        manager.add_central_column_buttons([CurrentViewButton::PasteFromClipboard], -1);
 
         manager
     }

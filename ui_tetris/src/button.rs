@@ -45,21 +45,9 @@ impl Button {
         }
     }
 
-    pub(super) fn new_pressed(
-        center_x: Scalar,
-        center_y: Scalar,
-        width: Scalar,
-        height: Scalar,
-        text: &str,
-    ) -> Self {
-        Button {
-            rect: Cell::new(Rectangle::new(center_x, center_y, width, height)),
-            text: Text::new(text, DEFAULT_FONT_SIZE, 0.0, 0.0, BLACK),
-            color: SILVER,
-            color_when_pressed: GRAY,
-            has_been_pressed: true,
-            is_pressed: false,
-        }
+    // TODO: see if it's really useful
+    pub(super) fn peek_has_been_pressed(&self) -> bool {
+        self.has_been_pressed
     }
 
     pub(super) fn has_been_pressed(&mut self) -> bool {

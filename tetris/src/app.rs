@@ -121,7 +121,9 @@ impl App {
         }
 
         self.widget_manager.update_clipboard();
-        self.widget_manager.update_from_text();
+        if let Some(remote) = self.widget_manager.new_remote_host_was_requested() {
+            self.game.set_network_remote(remote);
+        }
 
         if self.widget_manager.pause_was_requested() && self.view_state == ViewState::Game {
             self.game.toggle_pause()

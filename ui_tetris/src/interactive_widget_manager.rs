@@ -1,9 +1,6 @@
+use super::HOST_PORT;
 use super::{
     button::Button, key_input::KeyInput, text::Text, text_input::TextInput, PlayerConfig, ViewState,
-};
-use super::{
-    DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_WINDOW_HEIGHT, DEFAULT_WINDOW_WIDTH,
-    HOST_PORT,
 };
 use arboard::Clipboard;
 use core_tetris::TetrisCommand;
@@ -45,7 +42,7 @@ impl fmt::Display for ButtonType {
 #[derive(Hash, Eq, PartialEq, Clone, Debug)]
 pub enum ViewChangeButton {
     ToSinglePlayerGame,
-    ToTwoRemoteGameInfo { remote_addr: String },
+    ToTwoRemoteGame,
     ToCreateRoom,
     ToJoinRoom,
     ToSettings,
@@ -58,7 +55,7 @@ impl fmt::Display for ViewChangeButton {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             ViewChangeButton::ToSinglePlayerGame => "Single-player game",
-            ViewChangeButton::ToTwoRemoteGameInfo { .. } => "Join this room",
+            ViewChangeButton::ToTwoRemoteGame => "Join room",
             ViewChangeButton::ToCreateRoom => "Create new room",
             ViewChangeButton::ToJoinRoom => "Join room",
             ViewChangeButton::ToSettings => "Settings",
@@ -70,15 +67,10 @@ impl fmt::Display for ViewChangeButton {
 }
 
 impl ViewChangeButton {
-    pub fn requested_player_config_change(self) -> Option<PlayerConfig> {
+    pub fn requested_player_config_change(&self) -> Option<PlayerConfig> {
         match self {
             ViewChangeButton::ToSinglePlayerGame => Some(PlayerConfig::Local),
-            ViewChangeButton::ToTwoRemoteGameInfo { remote_addr } => {
-                Some(PlayerConfig::TwoRemote {
-                    is_host: false,
-                    remote_addr,
-                })
-            }
+            ViewChangeButton::ToTwoRemoteGame => Some(PlayerConfig::TwoRemote),
             ViewChangeButton::ToTwoLocalGame => Some(PlayerConfig::TwoLocal),
             _ => None,
         }
@@ -99,7 +91,6 @@ impl ViewChangeButton {
 pub enum CurrentViewButton {
     CopyToClipboard,
     PasteFromClipboard,
-    ToTwoRemoteGame, // TODO: that's weird...
     ToPause,
 }
 
@@ -108,7 +99,6 @@ impl fmt::Display for CurrentViewButton {
         f.write_str(match self {
             CurrentViewButton::CopyToClipboard => "Copy room IP",
             CurrentViewButton::PasteFromClipboard => "Paste",
-            CurrentViewButton::ToTwoRemoteGame => "Join room",
             CurrentViewButton::ToPause => "Pause",
         })
     }
@@ -231,27 +221,17 @@ impl InteractiveWidgetManager {
         };
     }
 
-    pub fn update_from_text(&mut self) {
-        let Some(button) = self.get_button(&CurrentViewButton::ToTwoRemoteGame.into()) else {
-            return;
-        };
-        if button.has_been_pressed() {
+    pub fn new_remote_host_was_requested(&mut self) -> Option<String> {
+        let button = self.get_button(&ViewChangeButton::ToTwoRemoteGame.into())?;
+
+        if button.peek_has_been_pressed() {
             let text_input = self.get_input(TextInputType::IpAddressInput);
             let remote_addr = String::from(text_input.text.get_text());
             println!("remote ip is {remote_addr}");
 
-            let button_type: ButtonType =
-                ViewChangeButton::ToTwoRemoteGameInfo { remote_addr }.into();
-
-            let join_room = Button::new_pressed(
-                DEFAULT_WINDOW_WIDTH / 2.0,
-                DEFAULT_WINDOW_HEIGHT / 2.0,
-                DEFAULT_BUTTON_WIDTH,
-                DEFAULT_BUTTON_HEIGHT,
-                &button_type.to_string(),
-            );
-
-            self.buttons.insert(button_type, join_room);
+            Some(remote_addr)
+        } else {
+            None
         }
     }
 
