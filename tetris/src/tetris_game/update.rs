@@ -10,7 +10,7 @@ impl TetrisGame {
         self.tetris_engine.update(self.clock);
 
         if let PlayerConfig::TwoRemote {
-            local_ip: _,
+            is_host: _,
             remote_ip: _,
         } = self.player_config
         {
@@ -39,7 +39,7 @@ impl TetrisGame {
             self.local_players[1].push_garbage(garbage_to_send[0]);
             self.local_players[0].push_garbage(garbage_to_send[1]);
         } else if let PlayerConfig::TwoRemote {
-            local_ip: _,
+            is_host: _,
             remote_ip: _,
         } = self.player_config
         {

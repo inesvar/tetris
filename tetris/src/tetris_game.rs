@@ -93,22 +93,21 @@ impl TetrisGame {
                     self.remote_player[0].listen(&self.network_manager.get_local_host_ip());
                 }
             }
-            PlayerConfig::TwoRemote {
-                local_ip,
-                remote_ip,
-            } => {
+            PlayerConfig::TwoRemote { is_host, remote_ip } => {
+                self.network_manager = NetworkManager::new(*is_host, remote_ip.to_string());
+                let local_ip = self.network_manager.get_local_ip();
                 local_player = LocalPlayer::new(Keybindings::<Key>::new_local());
                 self.local_players = vec![local_player];
                 println!("Opened TCP stream");
                 if self.remote_player.is_empty() {
+                    // TODO: isn't that a "!is_host" ?
                     remote_player = RemotePlayer::new();
                     self.remote_player = vec![remote_player];
-                    self.remote_player[0].listen(local_ip);
+                    self.remote_player[0].listen(&local_ip);
                 }
-                self.network_manager = NetworkManager::new(local_ip, remote_ip.to_string());
                 if !self.network_manager.is_host() {
                     self.network_manager
-                        .send_message(OutboundMessage::Hello(local_ip.to_string()));
+                        .send_message(OutboundMessage::Hello(local_ip));
                     self.network_manager
                         .send_message(OutboundMessage::TetrisPlayer((
                             self.local_players[0].player_data(),
@@ -200,7 +199,7 @@ impl TetrisGame {
             }
             InboundMessage::Hello(remote_ip) => {
                 let player_config = PlayerConfig::TwoRemote {
-                    local_ip: self.network_manager.get_local_host_ip(),
+                    is_host: true,
                     remote_ip,
                 };
                 self.set_player_config(player_config);
@@ -245,7 +244,7 @@ impl TetrisGame {
     pub(super) fn restart(&mut self) {
         match &self.player_config {
             PlayerConfig::TwoRemote {
-                local_ip: _,
+                is_host: _,
                 remote_ip: _,
             } => {
                 if self.network_manager.is_synchronized() {

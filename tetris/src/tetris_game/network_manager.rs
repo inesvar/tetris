@@ -26,11 +26,10 @@ impl NetworkManager {
         }
     }
 
-    pub(super) fn new(local_ip: &str, remote_ip: String) -> Self {
+    pub(super) fn new(is_host: bool, remote_ip: String) -> Self {
         let tcp_stream = RefCell::new(Some(
             TcpStream::connect(&remote_ip).expect("Couldn't open tcp stream !"),
         ));
-        let is_host = local_ip.ends_with('0');
         Self {
             is_host,
             tcp_stream,
@@ -41,6 +40,14 @@ impl NetworkManager {
 
     pub(super) fn get_local_host_ip(&self) -> String {
         local_ip().unwrap().to_string() + HOST_PORT
+    }
+
+    pub(super) fn get_local_ip(&self) -> String {
+        if self.is_host {
+            local_ip().unwrap().to_string() + HOST_PORT
+        } else {
+            local_ip().unwrap().to_string() + GUEST_PORT
+        }
     }
 
     pub(super) fn send_message(&self, message: OutboundMessage) {

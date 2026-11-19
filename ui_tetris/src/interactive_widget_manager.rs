@@ -3,7 +3,7 @@ use super::{
 };
 use super::{
     DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_WINDOW_HEIGHT, DEFAULT_WINDOW_WIDTH,
-    GUEST_PORT, HOST_PORT,
+    HOST_PORT,
 };
 use arboard::Clipboard;
 use core_tetris::TetrisCommand;
@@ -45,7 +45,7 @@ impl fmt::Display for ButtonType {
 #[derive(Hash, Eq, PartialEq, Clone, Debug)]
 pub enum ViewChangeButton {
     ToSinglePlayerGame,
-    ToTwoRemoteGameInfo { local_ip: String, remote_ip: String },
+    ToTwoRemoteGameInfo { remote_ip: String },
     ToCreateRoom,
     ToJoinRoom,
     ToSettings,
@@ -73,11 +73,8 @@ impl ViewChangeButton {
     pub fn requested_player_config_change(self) -> Option<PlayerConfig> {
         match self {
             ViewChangeButton::ToSinglePlayerGame => Some(PlayerConfig::Local),
-            ViewChangeButton::ToTwoRemoteGameInfo {
-                local_ip,
-                remote_ip,
-            } => Some(PlayerConfig::TwoRemote {
-                local_ip,
+            ViewChangeButton::ToTwoRemoteGameInfo { remote_ip } => Some(PlayerConfig::TwoRemote {
+                is_host: false,
                 remote_ip,
             }),
             ViewChangeButton::ToTwoLocalGame => Some(PlayerConfig::TwoLocal),
@@ -240,15 +237,9 @@ impl InteractiveWidgetManager {
             let text_input = self.get_input(TextInputType::IpAddressInput);
             let remote_ip = String::from(text_input.text.get_text());
             println!("remote ip is {remote_ip}");
-            let local_ip = local_ip().unwrap().to_string();
-            //let local_ip = "127.0.0.1".to_string();
-            let local_ip = format!("{}{}", local_ip, GUEST_PORT);
 
-            let button_type: ButtonType = ViewChangeButton::ToTwoRemoteGameInfo {
-                local_ip,
-                remote_ip,
-            }
-            .into();
+            let button_type: ButtonType =
+                ViewChangeButton::ToTwoRemoteGameInfo { remote_ip }.into();
 
             let join_room = Button::new_pressed(
                 DEFAULT_WINDOW_WIDTH / 2.0,
