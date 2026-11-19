@@ -10,7 +10,6 @@ use crate::tetris_game::remote::InboundMessage;
 use crate::utils::formattings::format_seconds;
 use crate::{game_flow_change::GameFlowChange, once};
 use core_tetris::render::RunningState;
-use local_ip_address::local_ip;
 use network_manager::NetworkManager;
 use piston_keybindings_ext::PistonKeybindingsExt;
 use piston_window::Key;
@@ -19,7 +18,7 @@ pub(super) use remote::OutboundMessage;
 use remote::RemotePlayer;
 pub use render_app::RenderTetrisApp;
 use tetris_engine::{Keybindings, LocalPlayer, TetrisEngine};
-use ui_tetris::{PlayerConfig, ViewState, HOST_PORT};
+use ui_tetris::{PlayerConfig, ViewState};
 
 pub struct TetrisGame {
     local_players: Vec<LocalPlayer<Key>>, // TODO: what about storing the first two in the third ?
@@ -91,8 +90,7 @@ impl TetrisGame {
                 if self.remote_player.is_empty() {
                     remote_player = RemotePlayer::new();
                     self.remote_player = vec![remote_player];
-                    let local_ip = local_ip().unwrap().to_string() + HOST_PORT;
-                    self.remote_player[0].listen(&local_ip);
+                    self.remote_player[0].listen(&self.network_manager.get_local_host_ip());
                 }
             }
             PlayerConfig::TwoRemote {
@@ -201,10 +199,8 @@ impl TetrisGame {
                 None
             }
             InboundMessage::Hello(remote_ip) => {
-                let local_ip = local_ip().unwrap().to_string() + HOST_PORT;
-                //let local_ip = "127.0.0.1".to_string() + HOST_PORT;
                 let player_config = PlayerConfig::TwoRemote {
-                    local_ip,
+                    local_ip: self.network_manager.get_local_host_ip(),
                     remote_ip,
                 };
                 self.set_player_config(player_config);

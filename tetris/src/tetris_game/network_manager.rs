@@ -39,6 +39,10 @@ impl NetworkManager {
         }
     }
 
+    pub(super) fn get_local_host_ip(&self) -> String {
+        local_ip().unwrap().to_string() + HOST_PORT
+    }
+
     pub(super) fn send_message(&self, message: OutboundMessage) {
         // Try existing connection.
         if let Some(stream) = self.tcp_stream.borrow().as_ref() {
