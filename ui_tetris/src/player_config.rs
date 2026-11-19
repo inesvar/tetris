@@ -5,7 +5,7 @@ pub enum PlayerConfig {
     TwoLocal,
     TwoRemote {
         is_host: bool,
-        remote_ip: String,
+        remote_addr: String,
     },
     Viewer,
 }
@@ -16,7 +16,7 @@ impl PlayerConfig {
             self,
             PlayerConfig::TwoRemote {
                 is_host: _,
-                remote_ip: _,
+                remote_addr: _,
             } | PlayerConfig::Viewer
         )
     }
@@ -26,7 +26,7 @@ impl PlayerConfig {
             self,
             PlayerConfig::TwoRemote {
                 is_host: _,
-                remote_ip: _,
+                remote_addr: _,
             } | PlayerConfig::TwoLocal
         )
     }
@@ -38,7 +38,7 @@ impl PlayerConfig {
             PlayerConfig::Viewer => 1,
             PlayerConfig::TwoRemote {
                 is_host: _,
-                remote_ip: _,
+                remote_addr: _,
             } => 2,
         }
     }

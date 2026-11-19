@@ -9,40 +9,35 @@ pub(super) struct NetworkManager {
     is_host: bool,
     tcp_stream: RefCell<Option<TcpStream>>,
     is_synchronized: bool,
-    remote_ip: String,
+    remote_addr: String,
 }
 
 impl NetworkManager {
     pub(super) fn kill_previous_listener(&self) {
-        let server: String = if self.is_host {
-            local_ip().unwrap().to_string() + HOST_PORT
-        } else {
-            local_ip().unwrap().to_string() + GUEST_PORT
-        };
-
+        let server: String = self.get_local_addr();
         if let Ok(stream) = TcpStream::connect(server) {
             serde_cbor::to_writer::<TcpStream, OutboundMessage>(stream, &OutboundMessage::Kill)
                 .unwrap();
         }
     }
 
-    pub(super) fn new(is_host: bool, remote_ip: String) -> Self {
+    pub(super) fn new(is_host: bool, remote_addr: String) -> Self {
         let tcp_stream = RefCell::new(Some(
-            TcpStream::connect(&remote_ip).expect("Couldn't open tcp stream !"),
+            TcpStream::connect(&remote_addr).expect("Couldn't open tcp stream !"),
         ));
         Self {
             is_host,
             tcp_stream,
             is_synchronized: false,
-            remote_ip,
+            remote_addr,
         }
     }
 
-    pub(super) fn get_local_host_ip(&self) -> String {
+    pub(super) fn get_local_host_addr(&self) -> String {
         local_ip().unwrap().to_string() + HOST_PORT
     }
 
-    pub(super) fn get_local_ip(&self) -> String {
+    pub(super) fn get_local_addr(&self) -> String {
         if self.is_host {
             local_ip().unwrap().to_string() + HOST_PORT
         } else {
@@ -60,7 +55,7 @@ impl NetworkManager {
             println!("Existing connection died.");
         }
 
-        match TcpStream::connect(&self.remote_ip) {
+        match TcpStream::connect(&self.remote_addr) {
             Ok(stream) => {
                 println!("Reconnected.");
                 *self.tcp_stream.borrow_mut() = Some(stream);

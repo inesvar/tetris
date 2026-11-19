@@ -45,7 +45,7 @@ impl fmt::Display for ButtonType {
 #[derive(Hash, Eq, PartialEq, Clone, Debug)]
 pub enum ViewChangeButton {
     ToSinglePlayerGame,
-    ToTwoRemoteGameInfo { remote_ip: String },
+    ToTwoRemoteGameInfo { remote_addr: String },
     ToCreateRoom,
     ToJoinRoom,
     ToSettings,
@@ -73,10 +73,12 @@ impl ViewChangeButton {
     pub fn requested_player_config_change(self) -> Option<PlayerConfig> {
         match self {
             ViewChangeButton::ToSinglePlayerGame => Some(PlayerConfig::Local),
-            ViewChangeButton::ToTwoRemoteGameInfo { remote_ip } => Some(PlayerConfig::TwoRemote {
-                is_host: false,
-                remote_ip,
-            }),
+            ViewChangeButton::ToTwoRemoteGameInfo { remote_addr } => {
+                Some(PlayerConfig::TwoRemote {
+                    is_host: false,
+                    remote_addr,
+                })
+            }
             ViewChangeButton::ToTwoLocalGame => Some(PlayerConfig::TwoLocal),
             _ => None,
         }
@@ -235,11 +237,11 @@ impl InteractiveWidgetManager {
         };
         if button.has_been_pressed() {
             let text_input = self.get_input(TextInputType::IpAddressInput);
-            let remote_ip = String::from(text_input.text.get_text());
-            println!("remote ip is {remote_ip}");
+            let remote_addr = String::from(text_input.text.get_text());
+            println!("remote ip is {remote_addr}");
 
             let button_type: ButtonType =
-                ViewChangeButton::ToTwoRemoteGameInfo { remote_ip }.into();
+                ViewChangeButton::ToTwoRemoteGameInfo { remote_addr }.into();
 
             let join_room = Button::new_pressed(
                 DEFAULT_WINDOW_WIDTH / 2.0,

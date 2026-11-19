@@ -90,12 +90,15 @@ impl TetrisGame {
                 if self.remote_player.is_empty() {
                     remote_player = RemotePlayer::new();
                     self.remote_player = vec![remote_player];
-                    self.remote_player[0].listen(&self.network_manager.get_local_host_ip());
+                    self.remote_player[0].listen(&self.network_manager.get_local_host_addr());
                 }
             }
-            PlayerConfig::TwoRemote { is_host, remote_ip } => {
-                self.network_manager = NetworkManager::new(*is_host, remote_ip.to_string());
-                let local_ip = self.network_manager.get_local_ip();
+            PlayerConfig::TwoRemote {
+                is_host,
+                remote_addr,
+            } => {
+                self.network_manager = NetworkManager::new(*is_host, remote_addr.to_string());
+                let local_addr = self.network_manager.get_local_addr();
                 local_player = LocalPlayer::new(Keybindings::<Key>::new_local());
                 self.local_players = vec![local_player];
                 println!("Opened TCP stream");
@@ -103,11 +106,11 @@ impl TetrisGame {
                     // TODO: isn't that a "!is_host" ?
                     remote_player = RemotePlayer::new();
                     self.remote_player = vec![remote_player];
-                    self.remote_player[0].listen(&local_ip);
+                    self.remote_player[0].listen(&local_addr);
                 }
                 if !self.network_manager.is_host() {
                     self.network_manager
-                        .send_message(OutboundMessage::Hello(local_ip));
+                        .send_message(OutboundMessage::Hello(local_addr));
                     self.network_manager
                         .send_message(OutboundMessage::TetrisPlayer((
                             self.local_players[0].player_data(),
@@ -197,10 +200,10 @@ impl TetrisGame {
                 }
                 None
             }
-            InboundMessage::Hello(remote_ip) => {
+            InboundMessage::Hello(remote_addr) => {
                 let player_config = PlayerConfig::TwoRemote {
                     is_host: true,
-                    remote_ip,
+                    remote_addr,
                 };
                 self.set_player_config(player_config);
                 self.network_manager
@@ -245,7 +248,7 @@ impl TetrisGame {
         match &self.player_config {
             PlayerConfig::TwoRemote {
                 is_host: _,
-                remote_ip: _,
+                remote_addr: _,
             } => {
                 if self.network_manager.is_synchronized() {
                     println!("RESTART");

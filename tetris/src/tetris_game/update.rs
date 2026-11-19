@@ -11,7 +11,7 @@ impl TetrisGame {
 
         if let PlayerConfig::TwoRemote {
             is_host: _,
-            remote_ip: _,
+            remote_addr: _,
         } = self.player_config
         {
             // add garbage
@@ -40,7 +40,7 @@ impl TetrisGame {
             self.local_players[0].push_garbage(garbage_to_send[1]);
         } else if let PlayerConfig::TwoRemote {
             is_host: _,
-            remote_ip: _,
+            remote_addr: _,
         } = self.player_config
         {
             self.network_manager

@@ -32,7 +32,7 @@ impl RemotePlayer {
         }
     }
 
-    pub fn listen(&self, local_ip: &str) {
+    pub fn listen(&self, local_addr: &str) {
         // building a second RemotePlayer that points to the same pointees than self
         // this is necessary because self can't be moved out to another thread
         let screen = Arc::clone(&self.screen);
@@ -44,7 +44,7 @@ impl RemotePlayer {
             garbage_to_send,
         };
         // creating a listener in a separate thread
-        let listener = TcpListener::bind(local_ip).unwrap();
+        let listener = TcpListener::bind(local_addr).unwrap();
         thread::spawn(move || {
             // for each incoming message
             for stream in listener.incoming() {
