@@ -82,11 +82,7 @@ pub fn event_loop() {
             bigger_window_size = false;
         }
 
-        // Handle the optional remote user input.
-        if app.is_remote() {
-            once!("main knows that we're remote");
-            app.handle_remote();
-        }
+        app.handle_remote();
 
         // Finally update the application and render to the screen.
         if let Some(args) = e.update_args() {

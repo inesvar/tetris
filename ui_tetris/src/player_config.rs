@@ -8,10 +8,6 @@ pub enum PlayerConfig {
 }
 
 impl PlayerConfig {
-    pub fn is_remote(&self) -> bool {
-        matches!(self, PlayerConfig::TwoRemote | PlayerConfig::Viewer)
-    }
-
     pub fn is_multiplayer(&self) -> bool {
         matches!(self, PlayerConfig::TwoRemote | PlayerConfig::TwoLocal)
     }

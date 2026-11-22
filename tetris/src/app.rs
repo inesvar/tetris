@@ -49,10 +49,6 @@ impl App {
         }
     }
 
-    pub fn is_remote(&self) -> bool {
-        self.game.player_config.is_remote()
-    }
-
     pub fn is_multiplayer(&self) -> bool {
         self.game.player_config.is_multiplayer()
     }

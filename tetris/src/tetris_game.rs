@@ -170,8 +170,8 @@ impl TetrisGame {
     }
 
     pub(super) fn handle_remote(&mut self) -> Option<ViewState> {
-        once!("handle remote was called");
         let remote_player = self.remote_player.first()?;
+        once!("handle remote was called");
         let game_flow_change = remote_player.get_last_message()?;
 
         match game_flow_change {
