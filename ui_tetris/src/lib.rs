@@ -5,7 +5,6 @@ pub mod interactive_widget_manager;
 pub mod interactive_widget_managers_creation;
 mod key_input;
 mod player_config;
-mod rectangle;
 mod render;
 mod string_ending_with_cursor;
 mod text;
@@ -13,7 +12,6 @@ mod text_input;
 mod view;
 
 pub(crate) use constants::*;
-pub(crate) use rectangle::Rectangle;
 pub(crate) use string_ending_with_cursor::StringEndingWithCursor;
 
 pub use constants::{
