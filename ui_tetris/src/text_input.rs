@@ -1,6 +1,8 @@
 use super::StringEndingWithCursor;
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_Y_SPACING};
+use graphics::color;
 use graphics::math::Scalar;
+use graphics::types::Color;
 use piston::Key;
 use render_tetris::{Position, Rectangle};
 use render_tetris::{Text, TextStyle};
@@ -69,6 +71,23 @@ impl TextInput {
     pub(super) fn handle_text_input(&mut self, text: &str) {
         if self.focused {
             self.text.push_str(text);
+        }
+    }
+
+    pub(super) fn border_color(&self) -> Color {
+        if self.focused {
+            color::RED
+        } else {
+            color::SILVER
+        }
+    }
+
+    pub(super) fn text_content(&self, display_cursor: bool) -> &str {
+        if !self.focused && self.text.is_empty() {
+            &self.placeholder
+        } else {
+            let cursor = self.focused && display_cursor;
+            self.text.get_editable_text(cursor)
         }
     }
 }
