@@ -7,12 +7,14 @@ mod key_input;
 mod player_config;
 mod rectangle;
 mod render;
+mod string_ending_with_cursor;
 mod text;
 mod text_input;
 mod view;
 
 pub(crate) use constants::*;
 pub(crate) use rectangle::Rectangle;
+pub(crate) use string_ending_with_cursor::StringEndingWithCursor;
 
 pub use constants::{
     DEFAULT_FONT_SIZE, DEFAULT_SCORE_TEXT_Y, DEFAULT_WINDOW_HEIGHT, DEFAULT_WINDOW_WIDTH,

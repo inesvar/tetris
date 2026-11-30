@@ -1,7 +1,6 @@
-#[derive(Default)]
-pub struct StringWithCursorAtTheEnd(String);
+pub struct StringEndingWithCursor(String);
 
-impl StringWithCursorAtTheEnd {
+impl StringEndingWithCursor {
     pub fn set_text(&mut self, text: String) {
         self.0 = text;
         self.0.push('|');
@@ -28,6 +27,12 @@ impl StringWithCursorAtTheEnd {
     }
 }
 
+impl Default for StringEndingWithCursor {
+    fn default() -> Self {
+        Self(String::from("|"))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -35,14 +40,14 @@ mod tests {
 
     #[test]
     fn new_terminated_string_is_empty() {
-        let instance = StringWithCursorAtTheEnd::default();
+        let instance = StringEndingWithCursor::default();
 
         assert!(instance.is_empty());
     }
 
     #[rstest]
     fn string_stays_terminated_after_push_str(#[values("hello", "goodbye")] content: &str) {
-        let mut instance = StringWithCursorAtTheEnd::default();
+        let mut instance = StringEndingWithCursor::default();
 
         instance.push_str(content);
 
@@ -52,7 +57,7 @@ mod tests {
 
     #[rstest]
     fn string_stays_terminated_after_set_text(#[values("hello", "goodbye")] content: &str) {
-        let mut instance = StringWithCursorAtTheEnd::default();
+        let mut instance = StringEndingWithCursor::default();
 
         instance.set_text(content.to_string());
 
@@ -67,7 +72,7 @@ mod tests {
         #[case] input: &str,
         #[case] expected: &str,
     ) {
-        let mut text = StringWithCursorAtTheEnd::default();
+        let mut text = StringEndingWithCursor::default();
 
         text.set_text(input.to_string());
         text.pop();
@@ -82,7 +87,7 @@ mod tests {
     #[case("hello")]
     #[case("he")]
     fn calling_pop_repeatedly_empties_the_content(#[case] input: &str) {
-        let mut text = StringWithCursorAtTheEnd::default();
+        let mut text = StringEndingWithCursor::default();
 
         for _ in 0..input.len() + 1 {
             text.pop();

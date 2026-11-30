@@ -1,15 +1,16 @@
 use super::Rectangle;
+use super::StringEndingWithCursor;
 use super::{
     DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_Y_SPACING, DEFAULT_FONT_SIZE,
 };
 use graphics::color::SILVER;
 use graphics::math::Scalar;
 use piston::Key;
-use render_tetris::{StringWithCursorAtTheEnd, Text, TextVisual};
+use render_tetris::{Text, TextVisual};
 
 pub struct TextInput {
     pub(super) rect: Rectangle,
-    pub(super) text: StringWithCursorAtTheEnd,
+    pub(super) text: StringEndingWithCursor,
     pub(super) input_visual: TextVisual,
     pub(super) info_text: Text,
     pub(super) placeholder: String, // TODO: should it be owned ?
@@ -47,7 +48,7 @@ impl TextInput {
                     SILVER,
                 ),
             ),
-            text: StringWithCursorAtTheEnd::default(),
+            text: StringEndingWithCursor::default(),
             input_visual: TextVisual::new(DEFAULT_FONT_SIZE, 0.0, 0.0, SILVER),
             placeholder: String::from(placeholder),
             focused: false,
