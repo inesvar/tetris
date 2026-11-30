@@ -16,12 +16,13 @@ pub trait RenderTetrisUi {
         manager: &InteractiveWidgetManager,
         running_state: &RunningState,
     );
-    fn render_text_replace_content(&mut self, text_style: &Text, content: &str);
+    /// Uses `content` instead of the [Text::content] field in `text_style`.
+    fn render_text_with_content(&mut self, text_style: &Text, content: &str);
     fn render_text(&mut self, text: &Text) {
-        self.render_text_replace_content(text, text.get_text());
+        self.render_text_with_content(text, text.get_text());
     }
     fn render_editable_text(&mut self, text: &EditableText, cursor: bool) {
-        self.render_text_replace_content(text.get_text(), text.get_editable_text(cursor));
+        self.render_text_with_content(text.get_text(), text.get_editable_text(cursor));
     }
     fn render_text_input(&mut self, input: &TextInput);
     fn render_key_input(&mut self, key_input: &KeyInput) {
@@ -31,7 +32,7 @@ pub trait RenderTetrisUi {
 }
 
 impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
-    fn render_text_replace_content(&mut self, text: &Text, content: &str) {
+    fn render_text_with_content(&mut self, text: &Text, content: &str) {
         let old_transform = self.transform;
 
         let font = if text.use_tetris_font {
@@ -81,7 +82,7 @@ impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
         );
 
         if !input.focused && input.text.is_empty() {
-            self.render_text_replace_content(input.text.get_text(), &input.placeholder);
+            self.render_text_with_content(input.text.get_text(), &input.placeholder);
         } else {
             let cursor = input.focused
                 && self.elapsed_secs() % CURSOR_BLINK_PERIOD < CURSOR_BLINK_PERIOD / 2.0;
