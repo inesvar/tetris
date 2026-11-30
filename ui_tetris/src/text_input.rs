@@ -5,13 +5,14 @@ use super::{
 use graphics::color::SILVER;
 use graphics::math::Scalar;
 use piston::Key;
-use render_tetris::{EditableText, Text};
+use render_tetris::{StringWithCursorAtTheEnd, Text, TextVisual};
 
 pub struct TextInput {
     pub(super) rect: Rectangle,
-    pub(super) text: EditableText,
+    pub(super) text: StringWithCursorAtTheEnd,
+    pub(super) input_visual: TextVisual,
     pub(super) info_text: Text,
-    pub(super) placeholder: String,
+    pub(super) placeholder: String, // TODO: should it be owned ?
     pub(super) focused: bool,
 }
 
@@ -35,16 +36,19 @@ impl TextInput {
         placeholder: &str,
         info_text: &str,
     ) -> Self {
-        TextInput {
+        Self {
             rect: Rectangle::new(center_x, center_y, width, height),
             info_text: Text::new(
-                info_text,
-                DEFAULT_FONT_SIZE,
-                0.0,
-                -DEFAULT_BUTTON_Y_SPACING / 2.0,
-                SILVER,
+                info_text.to_string(),
+                TextVisual::new(
+                    DEFAULT_FONT_SIZE,
+                    0.0,
+                    -DEFAULT_BUTTON_Y_SPACING / 2.0,
+                    SILVER,
+                ),
             ),
-            text: EditableText::new("", DEFAULT_FONT_SIZE, 0.0, 0.0, SILVER),
+            text: StringWithCursorAtTheEnd::default(),
+            input_visual: TextVisual::new(DEFAULT_FONT_SIZE, 0.0, 0.0, SILVER),
             placeholder: String::from(placeholder),
             focused: false,
         }

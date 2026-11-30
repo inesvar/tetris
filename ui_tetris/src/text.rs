@@ -1,22 +1,21 @@
 use super::{BIGGER_FONT_SIZE, DEFAULT_FONT_SIZE, DEFAULT_TITLE_Y, SILVER, WINDOW_HALF_WIDTH};
-use render_tetris::Text;
+use render_tetris::{Text, TextVisual};
 
-pub fn new_title(text: &str) -> Text {
+pub fn new_title(content: &str) -> Text {
     Text::new(
-        text,
-        BIGGER_FONT_SIZE,
-        WINDOW_HALF_WIDTH,
-        DEFAULT_TITLE_Y,
-        SILVER,
+        String::from(content),
+        TextVisual::new(BIGGER_FONT_SIZE, WINDOW_HALF_WIDTH, DEFAULT_TITLE_Y, SILVER),
     )
 }
 
 pub fn new_tetris_app_title() -> Text {
-    Text::with_tetris_font(
-        "T",
-        DEFAULT_FONT_SIZE,
-        WINDOW_HALF_WIDTH,
-        DEFAULT_TITLE_Y,
-        SILVER,
+    Text::new(
+        String::from("T"),
+        TextVisual::with_tetris_font(
+            DEFAULT_FONT_SIZE,
+            WINDOW_HALF_WIDTH,
+            DEFAULT_TITLE_Y,
+            SILVER,
+        ),
     )
 }

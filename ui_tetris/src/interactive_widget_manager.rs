@@ -188,7 +188,7 @@ impl InteractiveWidgetManager {
 
     pub fn set_text(&mut self, text_type: TextType, new_text: String) {
         if let Some(text) = self.texts.get_mut(&text_type) {
-            text.set_text(new_text);
+            text.content = new_text;
         }
     }
 

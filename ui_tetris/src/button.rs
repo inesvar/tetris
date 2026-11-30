@@ -2,7 +2,7 @@ use super::Rectangle;
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_FONT_SIZE};
 use graphics::color::{BLACK, GRAY, SILVER};
 use graphics::types::{Color, Scalar};
-use render_tetris::Text;
+use render_tetris::{Text, TextVisual};
 use std::cell::Cell;
 
 /// Button that changes color when pressed.
@@ -35,9 +35,12 @@ impl Button {
         height: Scalar,
         text: &str,
     ) -> Self {
-        Button {
+        Self {
             rect: Cell::new(Rectangle::new(center_x, center_y, width, height)),
-            text: Text::new(text, DEFAULT_FONT_SIZE, 0.0, 0.0, BLACK),
+            text: Text::new(
+                text.to_string(),
+                TextVisual::new(DEFAULT_FONT_SIZE, 0.0, 0.0, BLACK),
+            ),
             color: SILVER,
             color_when_pressed: GRAY,
             has_been_pressed: false,

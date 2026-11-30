@@ -1,81 +1,30 @@
-use super::Text;
-use graphics::types::{Color, FontSize, Scalar};
+#[derive(Default)]
+pub struct StringWithCursorAtTheEnd(String);
 
-pub struct EditableText(Text);
-
-impl EditableText {
-    fn inner_new(
-        text: &str,
-        use_tetris_font: bool,
-        font_size: FontSize,
-        center_x: Scalar,
-        center_y: Scalar,
-        color: Color,
-    ) -> EditableText {
-        let mut instance = Self(Text::inner_new(
-            "",
-            use_tetris_font,
-            font_size,
-            center_x,
-            center_y,
-            color,
-        ));
-        instance.push_str(text);
-        instance
-    }
-
-    pub fn with_tetris_font(
-        text: &str,
-        font_size: FontSize,
-        x: Scalar,
-        y: Scalar,
-        color: Color,
-    ) -> EditableText {
-        Self::inner_new(text, true, font_size, x, y, color)
-    }
-
-    pub fn new(
-        text: &str,
-        font_size: FontSize,
-        x: Scalar,
-        y: Scalar,
-        color: Color,
-    ) -> EditableText {
-        Self::inner_new(text, false, font_size, x, y, color)
-    }
-
+impl StringWithCursorAtTheEnd {
     pub fn set_text(&mut self, text: String) {
-        self.0.content = text;
-        self.0.content.push('|');
+        self.0 = text;
+        self.0.push('|');
     }
 
     pub fn push_str(&mut self, end: &str) {
-        self.0.content.pop();
-        self.0.content.push_str(end);
-        self.0.content.push('|');
+        self.0.pop();
+        self.0.push_str(end);
+        self.0.push('|');
     }
 
     pub fn pop(&mut self) {
-        self.0.content.pop();
-        self.0.content.pop();
-        self.0.content.push('|');
+        self.0.pop();
+        self.0.pop();
+        self.0.push('|');
     }
 
     pub fn is_empty(&self) -> bool {
-        self.0.content.eq("|")
+        self.0.eq("|")
     }
 
     pub fn get_editable_text(&self, display_cursor: bool) -> &str {
-        &self.0.content[0..self
-            .0
-            .content
-            .len()
-            .saturating_sub(usize::from(!display_cursor))]
-    }
-
-    /// Careful, this method returns the underlying [Text] with the appended cursor.
-    pub fn get_text(&self) -> &Text {
-        &self.0
+        &self.0[0..self.0.len().saturating_sub(usize::from(!display_cursor))]
     }
 }
 
@@ -84,48 +33,31 @@ mod tests {
     use super::*;
     use rstest::rstest;
 
-    #[rstest]
-    #[case("hello", "hello|")]
-    #[case("", "|")]
-    fn editable_text_is_terminated_by_a_cursor(#[case] input: &str, #[case] expected: &str) {
-        let text = EditableText::new(input, 10, 0.0, 0.0, Color::default());
+    #[test]
+    fn new_terminated_string_is_empty() {
+        let instance = StringWithCursorAtTheEnd::default();
 
-        assert_eq!(text.get_editable_text(false), input);
-        assert_eq!(text.get_editable_text(true), expected);
+        assert!(instance.is_empty());
     }
 
     #[rstest]
-    #[case("hello", "hello", "hellohello|")]
-    #[case("he", "llo", "hello|")]
-    fn editable_text_is_terminated_by_a_cursor_after_push_str(
-        #[case] input: &str,
-        #[case] append: &str,
-        #[case] expected: &str,
-    ) {
-        let mut text = EditableText::new(input, 10, 0.0, 0.0, Color::default());
+    fn string_stays_terminated_after_push_str(#[values("hello", "goodbye")] content: &str) {
+        let mut instance = StringWithCursorAtTheEnd::default();
 
-        text.push_str(append);
+        instance.push_str(content);
 
-        assert_eq!(text.get_editable_text(true), expected);
-        assert!(expected.starts_with(text.get_editable_text(false)));
-        assert_eq!(expected.len(), text.get_editable_text(false).len() + 1);
+        assert_eq!(instance.get_editable_text(false), content);
+        assert_eq!(instance.get_editable_text(true), format!("{content}|"));
     }
 
     #[rstest]
-    #[case("hello", "hello", "hello|")]
-    #[case("he", "llo", "llo|")]
-    fn editable_text_is_terminated_by_a_cursor_after_set_text(
-        #[case] input: &str,
-        #[case] append: &str,
-        #[case] expected: &str,
-    ) {
-        let mut text = EditableText::new(input, 10, 0.0, 0.0, Color::default());
+    fn string_stays_terminated_after_set_text(#[values("hello", "goodbye")] content: &str) {
+        let mut instance = StringWithCursorAtTheEnd::default();
 
-        text.set_text(append.to_string());
+        instance.set_text(content.to_string());
 
-        assert_eq!(text.get_editable_text(true), expected);
-        assert!(expected.starts_with(text.get_editable_text(false)));
-        assert_eq!(expected.len(), text.get_editable_text(false).len() + 1);
+        assert_eq!(instance.get_editable_text(false), content);
+        assert_eq!(instance.get_editable_text(true), format!("{content}|"));
     }
 
     #[rstest]
@@ -135,11 +67,13 @@ mod tests {
         #[case] input: &str,
         #[case] expected: &str,
     ) {
-        let mut text = EditableText::new(input, 10, 0.0, 0.0, Color::default());
+        let mut text = StringWithCursorAtTheEnd::default();
 
+        text.set_text(input.to_string());
         text.pop();
 
         assert_eq!(text.get_editable_text(true), expected);
+
         assert!(expected.starts_with(text.get_editable_text(false)));
         assert_eq!(expected.len(), text.get_editable_text(false).len() + 1);
     }
@@ -148,7 +82,7 @@ mod tests {
     #[case("hello")]
     #[case("he")]
     fn calling_pop_repeatedly_empties_the_content(#[case] input: &str) {
-        let mut text = EditableText::new(input, 10, 0.0, 0.0, Color::default());
+        let mut text = StringWithCursorAtTheEnd::default();
 
         for _ in 0..input.len() + 1 {
             text.pop();
