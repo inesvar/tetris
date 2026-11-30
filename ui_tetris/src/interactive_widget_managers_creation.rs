@@ -13,7 +13,7 @@ use super::{
 use core_tetris::TetrisCommand;
 use graphics::math::Scalar;
 use piston::Key;
-use render_tetris::{Text, TextVisual};
+use render_tetris::{Text, TextProperties};
 use render_tetris::{BLOCK_SIZE, DEFAULT_GRID_X};
 use tetris_engine::Keybindings;
 
@@ -220,7 +220,7 @@ impl InteractiveWidgetManager {
         let restart_text = new_title("Press R to (re)start");
         let timer_text = Text::new(
             String::new(),
-            TextVisual::new(
+            TextProperties::new(
                 DEFAULT_FONT_SIZE,
                 DEFAULT_GRID_X - 4.0 * BLOCK_SIZE,
                 DEFAULT_SCORE_TEXT_Y + 1.5 * BLOCK_SIZE,

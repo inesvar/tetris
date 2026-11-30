@@ -4,9 +4,9 @@ mod piston_opengl_renderer;
 mod render_tetris_core;
 mod starting_countdown;
 mod text;
-mod text_visual;
+mod text_properties;
 
 pub use constants::*;
 pub use piston_opengl_renderer::Piston2dOpenGlRenderer;
 pub use text::Text;
-pub use text_visual::TextVisual;
+pub use text_properties::TextProperties;

@@ -6,12 +6,12 @@ use super::{
 use graphics::color::SILVER;
 use graphics::math::Scalar;
 use piston::Key;
-use render_tetris::{Text, TextVisual};
+use render_tetris::{Text, TextProperties};
 
 pub struct TextInput {
     pub(super) rect: Rectangle,
     pub(super) text: StringEndingWithCursor,
-    pub(super) input_visual: TextVisual,
+    pub(super) input_visual: TextProperties,
     pub(super) info_text: Text,
     pub(super) placeholder: String, // TODO: should it be owned ?
     pub(super) focused: bool,
@@ -41,7 +41,7 @@ impl TextInput {
             rect: Rectangle::new(center_x, center_y, width, height),
             info_text: Text::new(
                 info_text.to_string(),
-                TextVisual::new(
+                TextProperties::new(
                     DEFAULT_FONT_SIZE,
                     0.0,
                     -DEFAULT_BUTTON_Y_SPACING / 2.0,
@@ -49,7 +49,7 @@ impl TextInput {
                 ),
             ),
             text: StringEndingWithCursor::default(),
-            input_visual: TextVisual::new(DEFAULT_FONT_SIZE, 0.0, 0.0, SILVER),
+            input_visual: TextProperties::new(DEFAULT_FONT_SIZE, 0.0, 0.0, SILVER),
             placeholder: String::from(placeholder),
             focused: false,
         }

@@ -7,7 +7,7 @@ use super::CURSOR_BLINK_PERIOD;
 use core_tetris::render::RunningState;
 use graphics::{color, CharacterCache, Transformed};
 use render_tetris::Piston2dOpenGlRenderer;
-use render_tetris::{Text, TextVisual};
+use render_tetris::{Text, TextProperties};
 
 /// Rendering an [InteractiveWidgetManager].
 pub trait RenderTetrisUi {
@@ -17,7 +17,7 @@ pub trait RenderTetrisUi {
         running_state: &RunningState,
     );
     /// Uses `content` instead of the [Text::content] field in `text_style`.
-    fn render_text_with_content(&mut self, text_style: &TextVisual, content: &str);
+    fn render_text_with_content(&mut self, text_style: &TextProperties, content: &str);
     fn render_text(&mut self, text: &Text) {
         self.render_text_with_content(&text.visual, &text.content);
     }
@@ -29,7 +29,7 @@ pub trait RenderTetrisUi {
 }
 
 impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
-    fn render_text_with_content(&mut self, text: &TextVisual, content: &str) {
+    fn render_text_with_content(&mut self, text: &TextProperties, content: &str) {
         let old_transform = self.transform;
 
         let font = if text.use_tetris_font {
