@@ -6,8 +6,8 @@ use super::text_input::TextInput;
 use super::CURSOR_BLINK_PERIOD;
 use core_tetris::render::RunningState;
 use graphics::{color, CharacterCache, Transformed};
-use render_tetris::Piston2dOpenGlRenderer;
-use render_tetris::{Text, TextProperties};
+use render_tetris::{Piston2dOpenGlRenderer, Position};
+use render_tetris::{Text, TextStyle};
 
 /// Rendering an [InteractiveWidgetManager].
 pub trait RenderTetrisUi {
@@ -17,9 +17,14 @@ pub trait RenderTetrisUi {
         running_state: &RunningState,
     );
     /// Uses `content` instead of the [Text::content] field in `text_style`.
-    fn render_text_with_content(&mut self, text_style: &TextProperties, content: &str);
+    fn render_text_with_content(
+        &mut self,
+        text_style: &TextStyle,
+        content: &str,
+        center: &Position,
+    );
     fn render_text(&mut self, text: &Text) {
-        self.render_text_with_content(&text.visual, &text.content);
+        self.render_text_with_content(&text.visual, &text.content, &text.center);
     }
     fn render_text_input(&mut self, input: &TextInput);
     fn render_key_input(&mut self, key_input: &KeyInput) {
@@ -29,7 +34,7 @@ pub trait RenderTetrisUi {
 }
 
 impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
-    fn render_text_with_content(&mut self, text: &TextProperties, content: &str) {
+    fn render_text_with_content(&mut self, text: &TextStyle, content: &str, center: &Position) {
         let old_transform = self.transform;
 
         let font = if text.use_tetris_font {
@@ -44,7 +49,7 @@ impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
         let text_width = font.width(text.view.font_size, content).unwrap();
         self.transform = self
             .transform
-            .trans(text.center_x - text_width / 2.0, text.center_y + top / 2.0);
+            .trans(center.x - text_width / 2.0, center.y + top / 2.0);
 
         text.view
             .draw(
@@ -79,13 +84,18 @@ impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
         );
 
         if !input.focused && input.text.is_empty() {
-            self.render_text_with_content(&input.input_visual, &input.placeholder);
+            self.render_text_with_content(
+                &input.input_visual,
+                &input.placeholder,
+                &input.rect.center,
+            );
         } else {
             let cursor = input.focused
                 && self.elapsed_secs() % CURSOR_BLINK_PERIOD < CURSOR_BLINK_PERIOD / 2.0;
             self.render_text_with_content(
                 &input.input_visual,
                 input.text.get_editable_text(cursor),
+                &input.rect.center,
             );
         }
 

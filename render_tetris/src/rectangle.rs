@@ -1,11 +1,11 @@
+use super::Position;
 use graphics::rectangle;
 use graphics::types;
 use graphics::types::Scalar;
 
 #[derive(Clone, Copy)]
 pub struct Rectangle {
-    pub(super) center_x: Scalar,
-    pub(super) center_y: Scalar,
+    pub center: Position,
     pub(super) width: Scalar,
     pub(super) height: Scalar,
 }
@@ -13,18 +13,17 @@ pub struct Rectangle {
 impl Rectangle {
     pub fn new(center_x: Scalar, center_y: Scalar, width: Scalar, height: Scalar) -> Self {
         Rectangle {
-            center_x,
-            center_y,
+            center: Position::new(center_x, center_y),
             width,
             height,
         }
     }
 
     pub fn contains(&self, &[x, y]: &[Scalar; 2]) -> bool {
-        x >= self.center_x - self.width / 2.0
-            && x <= self.center_x + self.width / 2.0
-            && y >= self.center_y - self.height / 2.0
-            && y <= self.center_y + self.height / 2.0
+        x >= self.center.x - self.width / 2.0
+            && x <= self.center.x + self.width / 2.0
+            && y >= self.center.y - self.height / 2.0
+            && y <= self.center.y + self.height / 2.0
     }
 
     pub fn get_dimensions(&self) -> types::Rectangle {
@@ -32,6 +31,6 @@ impl Rectangle {
     }
 
     pub fn get_center(&self) -> (Scalar, Scalar) {
-        (self.center_x, self.center_y)
+        (self.center.x, self.center.y)
     }
 }
