@@ -5,11 +5,11 @@ use super::{
 use graphics::color::SILVER;
 use graphics::math::Scalar;
 use piston::Key;
-use render_tetris::Text;
+use render_tetris::{EditableText, Text};
 
 pub struct TextInput {
     pub(super) rect: Rectangle,
-    pub(super) text: Text,
+    pub(super) text: EditableText,
     pub(super) info_text: Text,
     pub(super) placeholder: String,
     pub(super) focused: bool,
@@ -44,7 +44,7 @@ impl TextInput {
                 -DEFAULT_BUTTON_Y_SPACING / 2.0,
                 SILVER,
             ),
-            text: Text::new("", DEFAULT_FONT_SIZE, 0.0, 0.0, SILVER),
+            text: EditableText::new("", DEFAULT_FONT_SIZE, 0.0, 0.0, SILVER),
             placeholder: String::from(placeholder),
             focused: false,
         }

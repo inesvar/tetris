@@ -2,9 +2,8 @@ use super::{BIGGER_FONT_SIZE, DEFAULT_FONT_SIZE, DEFAULT_TITLE_Y, SILVER, WINDOW
 use render_tetris::Text;
 
 pub fn new_title(text: &str) -> Text {
-    Text::inner_new(
+    Text::new(
         text,
-        false,
         BIGGER_FONT_SIZE,
         WINDOW_HALF_WIDTH,
         DEFAULT_TITLE_Y,
@@ -13,9 +12,8 @@ pub fn new_title(text: &str) -> Text {
 }
 
 pub fn new_tetris_app_title() -> Text {
-    Text::inner_new(
+    Text::with_tetris_font(
         "T",
-        true,
         DEFAULT_FONT_SIZE,
         WINDOW_HALF_WIDTH,
         DEFAULT_TITLE_Y,

@@ -225,7 +225,7 @@ impl InteractiveWidgetManager {
 
         if button.peek_has_been_pressed() {
             let text_input = self.get_input(TextInputType::IpAddressInput);
-            let remote_addr = String::from(text_input.text.get_text());
+            let remote_addr = String::from(text_input.text.get_editable_text(false));
             println!("remote ip is {remote_addr}");
 
             Some(remote_addr)

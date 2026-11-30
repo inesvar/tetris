@@ -7,7 +7,7 @@ use super::CURSOR_BLINK_PERIOD;
 use core_tetris::render::RunningState;
 use graphics::{color, CharacterCache, Transformed};
 use render_tetris::Piston2dOpenGlRenderer;
-use render_tetris::Text;
+use render_tetris::{EditableText, Text};
 
 /// Rendering an [InteractiveWidgetManager].
 pub trait RenderTetrisUi {
@@ -20,8 +20,8 @@ pub trait RenderTetrisUi {
     fn render_text(&mut self, text: &Text) {
         self.render_text_replace_content(text, text.get_text());
     }
-    fn render_editable_text(&mut self, text: &Text, cursor: bool) {
-        self.render_text_replace_content(text, text.get_editable_text(cursor));
+    fn render_editable_text(&mut self, text: &EditableText, cursor: bool) {
+        self.render_text_replace_content(text.get_text(), text.get_editable_text(cursor));
     }
     fn render_text_input(&mut self, input: &TextInput);
     fn render_key_input(&mut self, key_input: &KeyInput) {
@@ -81,7 +81,7 @@ impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
         );
 
         if !input.focused && input.text.is_empty() {
-            self.render_text_replace_content(&input.text, &input.placeholder);
+            self.render_text_replace_content(input.text.get_text(), &input.placeholder);
         } else {
             let cursor = input.focused
                 && self.elapsed_secs() % CURSOR_BLINK_PERIOD < CURSOR_BLINK_PERIOD / 2.0;
