@@ -11,10 +11,7 @@ use piston::{Key, RenderArgs};
 use render_tetris::{Piston2dOpenGlRenderer, Position, BLOCK_SIZE, DEFAULT_GRID_X};
 use render_tetris::{Text, TextStyle};
 use tetris_engine::LocalPlayer;
-use ui_tetris::{
-    RenderTetrisUi, ViewState, DEFAULT_FONT_SIZE, DEFAULT_SCORE_TEXT_Y, DEFAULT_WINDOW_WIDTH,
-    SILVER,
-};
+use ui_tetris::{RenderTetrisUi, ViewState, DEFAULT_SCORE_TEXT_Y, DEFAULT_WINDOW_WIDTH};
 
 pub trait RenderTetrisApp: RenderTetrisPlayer + RenderTetrisUi {
     type RenderArgs;
@@ -94,7 +91,7 @@ impl RenderTetrisApp for Piston2dOpenGlRenderer<'_> {
         // TODO: score rendering should eventually be in render_tetris
         let score_text = Text::new(
             format!("Score: {}", score),
-            TextStyle::new(DEFAULT_FONT_SIZE, SILVER),
+            TextStyle::light(),
             Position::new(
                 // the score is centered under the hold piece rectangle
                 DEFAULT_GRID_X - 4.0 * BLOCK_SIZE, // 4.0 = 1.0 (margin between borders) + 1.0 (margin inside) + 2.0 (half TETROMINO_MAX_WIDTH)

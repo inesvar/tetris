@@ -1,14 +1,11 @@
-use crate::text::{new_tetris_app_title, new_title};
-
 use super::interactive_widget_manager::{
     ButtonType, CurrentViewButton, InteractiveWidgetManager, TextInputType, TextType,
     ViewChangeButton,
 };
 use super::{button::Button, key_input::KeyInput, text_input::TextInput};
 use super::{
-    DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_Y_SPACING, DEFAULT_FONT_SIZE,
-    DEFAULT_SCORE_TEXT_Y, DEFAULT_WINDOW_HEIGHT, DEFAULT_WINDOW_WIDTH, SILVER, TOP_LINE_HEIGHT,
-    WINDOW_HALF_WIDTH,
+    DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_Y_SPACING, DEFAULT_SCORE_TEXT_Y,
+    DEFAULT_WINDOW_HEIGHT, DEFAULT_WINDOW_WIDTH, TOP_LINE_HEIGHT, WINDOW_HALF_WIDTH,
 };
 use core_tetris::TetrisCommand;
 use graphics::math::Scalar;
@@ -146,7 +143,7 @@ impl InteractiveWidgetManager {
         let mut manager = Self::default();
         manager
             .texts
-            .insert(TextType::Title, new_tetris_app_title());
+            .insert(TextType::Title, Text::new_tetris_app_title());
         manager
     }
 
@@ -217,16 +214,16 @@ impl InteractiveWidgetManager {
     }
 
     fn add_tetris_game_texts(&mut self) {
-        let restart_text = new_title("Press R to (re)start");
+        let restart_text = Text::new_title("Press R to (re)start");
         let timer_text = Text::new(
             String::new(),
-            TextStyle::new(DEFAULT_FONT_SIZE, SILVER),
+            TextStyle::light(),
             Position::new(
                 DEFAULT_GRID_X - 4.0 * BLOCK_SIZE,
                 DEFAULT_SCORE_TEXT_Y + 1.5 * BLOCK_SIZE,
             ),
         );
-        let pause_text = new_title("Press P to resume");
+        let pause_text = Text::new_title("Press P to resume");
 
         self.texts.insert(TextType::Restart, restart_text);
         self.texts.insert(TextType::Timer, timer_text);

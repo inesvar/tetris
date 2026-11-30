@@ -10,8 +10,6 @@ pub const WINDOW_HALF_WIDTH: f64 = DEFAULT_WINDOW_WIDTH / 2.0;
 
 // text
 pub const DEFAULT_FONT_SIZE: u32 = (16.0 * SCALE_FACTOR) as u32;
-pub const BIGGER_FONT_SIZE: u32 = (22.0 * SCALE_FACTOR) as u32;
-pub const DEFAULT_TITLE_Y: f64 = 100.0 * SCALE_FACTOR;
 pub const DEFAULT_SCORE_TEXT_Y: f64 = DEFAULT_GRID_Y + 8.0 * BLOCK_SIZE;
 
 // buttons

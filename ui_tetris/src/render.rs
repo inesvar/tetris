@@ -3,7 +3,7 @@ use super::button::Button;
 use super::interactive_widget_manager::{InteractiveWidgetManager, TextType};
 use super::key_input::KeyInput;
 use super::text_input::TextInput;
-use super::CURSOR_BLINK_PERIOD;
+use super::{CURSOR_BLINK_PERIOD, WINDOW_HALF_WIDTH};
 use core_tetris::render::RunningState;
 use graphics::{color, CharacterCache, Transformed};
 use render_tetris::{Piston2dOpenGlRenderer, Position};
@@ -128,6 +128,8 @@ impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
         manager: &InteractiveWidgetManager,
         running_state: &RunningState,
     ) {
+        let old_transform = self.transform;
+        self.transform = self.transform.trans(WINDOW_HALF_WIDTH, 0.0);
         match running_state {
             RunningState::NotRunning => {
                 if let Some(restart) = manager.texts.get(&TextType::Restart) {
@@ -149,6 +151,8 @@ impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
                 }
             }
         }
+        self.transform = old_transform;
+
         if let Some(timer) = manager.texts.get(&TextType::Timer) {
             self.render_text(timer);
         }

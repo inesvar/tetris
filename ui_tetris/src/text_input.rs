@@ -1,8 +1,5 @@
 use super::StringEndingWithCursor;
-use super::{
-    DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_Y_SPACING, DEFAULT_FONT_SIZE,
-};
-use graphics::color::SILVER;
+use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_Y_SPACING};
 use graphics::math::Scalar;
 use piston::Key;
 use render_tetris::{Position, Rectangle};
@@ -41,11 +38,11 @@ impl TextInput {
             rect: Rectangle::new(center_x, center_y, width, height),
             info_text: Text::new(
                 info_text.to_string(),
-                TextStyle::new(DEFAULT_FONT_SIZE, SILVER),
+                TextStyle::light(),
                 Position::new(0.0, -DEFAULT_BUTTON_Y_SPACING / 2.0),
             ),
             text: StringEndingWithCursor::default(),
-            input_visual: TextStyle::new(DEFAULT_FONT_SIZE, SILVER),
+            input_visual: TextStyle::light(),
             placeholder: String::from(placeholder),
             focused: false,
         }

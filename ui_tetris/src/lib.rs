@@ -7,7 +7,6 @@ mod key_input;
 mod player_config;
 mod render;
 mod string_ending_with_cursor;
-mod text;
 mod text_input;
 mod view;
 
