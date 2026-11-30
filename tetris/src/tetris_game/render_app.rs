@@ -8,10 +8,11 @@ use crate::tetris_game::TetrisGame;
 use core_tetris::render::RenderTetrisPlayer;
 use graphics::Transformed;
 use piston::{Key, RenderArgs};
+use render_tetris::Text;
 use render_tetris::{Piston2dOpenGlRenderer, BLOCK_SIZE, DEFAULT_GRID_X};
 use tetris_engine::LocalPlayer;
 use ui_tetris::{
-    RenderTetrisUi, Text, ViewState, DEFAULT_FONT_SIZE, DEFAULT_SCORE_TEXT_Y, DEFAULT_WINDOW_WIDTH,
+    RenderTetrisUi, ViewState, DEFAULT_FONT_SIZE, DEFAULT_SCORE_TEXT_Y, DEFAULT_WINDOW_WIDTH,
     SILVER,
 };
 

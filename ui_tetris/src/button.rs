@@ -1,8 +1,8 @@
-use super::text::Text;
 use super::Rectangle;
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_FONT_SIZE};
 use graphics::color::{BLACK, GRAY, SILVER};
 use graphics::types::{Color, Scalar};
+use render_tetris::Text;
 use std::cell::Cell;
 
 /// Button that changes color when pressed.

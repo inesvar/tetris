@@ -2,12 +2,12 @@
 use super::button::Button;
 use super::interactive_widget_manager::{InteractiveWidgetManager, TextType};
 use super::key_input::KeyInput;
-use super::text::Text;
 use super::text_input::TextInput;
 use super::CURSOR_BLINK_PERIOD;
 use core_tetris::render::RunningState;
 use graphics::{color, CharacterCache, Transformed};
 use render_tetris::Piston2dOpenGlRenderer;
+use render_tetris::Text;
 
 /// Rendering an [InteractiveWidgetManager].
 pub trait RenderTetrisUi {

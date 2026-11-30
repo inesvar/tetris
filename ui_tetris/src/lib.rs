@@ -21,5 +21,4 @@ pub use constants::{
 pub use graphics::color::SILVER;
 pub use player_config::PlayerConfig;
 pub use render::RenderTetrisUi;
-pub use text::Text;
 pub use view::ViewState;

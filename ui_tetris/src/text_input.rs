@@ -1,4 +1,3 @@
-use super::text::Text;
 use super::Rectangle;
 use super::{
     DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_Y_SPACING, DEFAULT_FONT_SIZE,
@@ -6,6 +5,7 @@ use super::{
 use graphics::color::SILVER;
 use graphics::math::Scalar;
 use piston::Key;
+use render_tetris::Text;
 
 pub struct TextInput {
     pub(super) rect: Rectangle,

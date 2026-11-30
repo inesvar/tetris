@@ -8,7 +8,7 @@ use piston::UpdateArgs;
 impl TetrisGame {
     fn update_running_game(&mut self) {
         self.tetris_engine.update(self.clock);
-    
+
         // update
         let mut garbage_to_send = Vec::new();
         for local_player in &mut self.local_players {
@@ -19,7 +19,6 @@ impl TetrisGame {
             };
             garbage_to_send.push(garbage);
         }
-
 
         for remote_player in &mut self.remote_player {
             let completed_lines = remote_player.get_garbage_to_send();
@@ -35,7 +34,7 @@ impl TetrisGame {
             self.local_players[0].push_garbage(garbage_to_send[1]);
         } else if let PlayerConfig::TwoRemote = self.player_config {
             self.local_players[0].push_garbage(garbage_to_send[1]);
-            
+
             self.network_manager
                 .send_message(OutboundMessage::TetrisPlayer((
                     self.local_players[0].player_data(),

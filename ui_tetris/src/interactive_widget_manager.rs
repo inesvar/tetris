@@ -1,12 +1,11 @@
 use super::HOST_PORT;
-use super::{
-    button::Button, key_input::KeyInput, text::Text, text_input::TextInput, PlayerConfig, ViewState,
-};
+use super::{button::Button, key_input::KeyInput, text_input::TextInput, PlayerConfig, ViewState};
 use arboard::Clipboard;
 use core_tetris::TetrisCommand;
 use graphics::math::Scalar;
 use local_ip_address::local_ip;
 use piston::Key;
+use render_tetris::Text;
 use std::collections::HashMap;
 use std::fmt;
 use tetris_engine::Keybindings;
