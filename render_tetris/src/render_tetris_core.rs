@@ -4,13 +4,24 @@ use super::{
     BLOCK_SIZE, DEFAULT_GRID_X, DEFAULT_GRID_Y, GRID_BG_COLOR, GRID_COLOR, GRID_THICKNESS,
     TETROMINO_MAX_HEIGHT, TETROMINO_MAX_WIDTH,
 };
+use core_tetris::Tetromino;
 use core_tetris::{
     render::{RenderTetrisPlayer, RunningState},
     Position, TetrisColor, TetrisGrid, TetrisPlayer,
 };
 use graphics::rectangle::Border;
+use graphics::rectangle::Shape::Square;
 use graphics::types::{Rectangle, Scalar};
 use graphics::{rectangle, Image, Rectangle as RectangleStyle, Transformed};
+
+const BOX_STYLE: RectangleStyle = RectangleStyle {
+    color: GRID_BG_COLOR,
+    shape: Square,
+    border: Some(Border {
+        color: GRID_COLOR,
+        radius: GRID_THICKNESS,
+    }),
+};
 
 impl RenderTetrisPlayer for Piston2dOpenGlRenderer<'_> {
     fn display_player(&mut self, player: &TetrisPlayer, state: RunningState, game_clock: f64) {
@@ -18,123 +29,44 @@ impl RenderTetrisPlayer for Piston2dOpenGlRenderer<'_> {
         let grid_transform = self.transform.trans(DEFAULT_GRID_X, DEFAULT_GRID_Y);
         self.transform = grid_transform;
 
-        self.display_tetris_grid(player);
+        self.render_tetris_grid(player.grid());
         if state == RunningState::Starting {
             self.display_starting_countdown(player, game_clock);
         }
-        self.display_tetromino_in_play(player, state);
-        self.display_hold_queue(player);
-        self.display_next_queue(player);
-        self.display_garbage_queue(player);
+        self.render_tetromino_in_play(player, state);
+        self.render_hold_queue(player);
+        self.render_next_queue(player);
+        self.render_garbage_queue(player);
 
         self.transform = old_transform;
     }
 
-    fn display_tetris_grid(&mut self, player: &TetrisPlayer) {
-        let grid = player.grid();
+    fn render_tetris_grid(&mut self, grid: &TetrisGrid) {
+        self.render_rectangle(get_grid_matrix_rectangle(grid), &BOX_STYLE);
 
-        let grid_shape: Rectangle = [
-            0.0,
-            hidden_height(grid),
-            total_width(grid),
-            visible_height(grid),
-        ];
-        self.render_rectangle(
-            grid_shape,
-            &RectangleStyle::new(GRID_BG_COLOR).border(Border {
-                color: GRID_COLOR,
-                radius: GRID_THICKNESS * 2.0,
-            }),
-        );
-
-        self.render_tetris_grid(grid);
-    }
-
-    fn display_garbage_queue(&mut self, player: &TetrisPlayer) {
-        if let Some(bottom_left_corner) = player.grid().positions().next() {
-            for i in 0..player.received_garbage() {
-                let position = bottom_left_corner - Position::new(1, i as i32);
-                self.render_tetris_block(&position, TetrisColor::Red);
+        for position in grid.positions() {
+            if let Some(tetris_color) = grid[&position] {
+                self.render_tetris_block(&position, tetris_color);
             }
         }
     }
 
-    fn display_tetromino_in_play(&mut self, player: &TetrisPlayer, state: RunningState) {
+    fn render_tetromino_in_play(&mut self, player: &TetrisPlayer, state: RunningState) {
         let tetromino = player.tetromino_in_play();
 
         if state == RunningState::Running {
             self.render_tetromino(tetromino);
-
-            let old_draw_state = self.draw_state;
-            self.draw_state = self.draw_state.blend(graphics::draw_state::Blend::Multiply);
-            self.render_tetromino(&player.get_ghost_tetromino());
-            self.draw_state = old_draw_state;
+            self.render_ghost_tetromino(&player.get_ghost_tetromino());
         } else if (self.elapsed_secs * 2.0) % 2.0 < 1.0 {
             self.render_tetromino(tetromino);
         }
     }
 
-    fn display_hold_queue(&mut self, player: &TetrisPlayer) {
-        // drawing a border for the hold piece
-        let old_transform = self.transform;
-        self.transform = self.transform.trans(
-            -(BLOCK_SIZE + TETROMINO_MAX_WIDTH + BLOCK_SIZE + BLOCK_SIZE),
-            hidden_height(player.grid()),
-        );
-        let rectangle_width = BLOCK_SIZE + TETROMINO_MAX_WIDTH + BLOCK_SIZE;
-        let rectangle_height = BLOCK_SIZE + TETROMINO_MAX_HEIGHT + BLOCK_SIZE;
-
-        let dims: Rectangle = [0.0, 0.0, rectangle_width, rectangle_height];
-        self.render_rectangle(
-            dims,
-            &RectangleStyle::new(GRID_BG_COLOR).border(Border {
-                color: GRID_COLOR,
-                radius: GRID_THICKNESS,
-            }),
-        );
-
-        // drawing the hold piece
-        if let Some(saved) = player.hold_queue() {
-            self.transform = self.transform.trans(BLOCK_SIZE, BLOCK_SIZE);
-            self.render_tetromino(saved);
-        }
-
-        self.transform = old_transform;
-    }
-
-    fn display_next_queue(&mut self, player: &TetrisPlayer) {
-        let Some(next_queue) = player.next_queue() else {
-            return;
-        };
-        // drawing a border for the fifo of next pieces
-        let old_transform = self.transform;
-
-        self.transform = self.transform.trans(
-            total_width(player.grid()) + BLOCK_SIZE,
-            hidden_height(player.grid()),
-        );
-        let width = BLOCK_SIZE + TETROMINO_MAX_WIDTH + BLOCK_SIZE;
-        let height = BLOCK_SIZE + (BLOCK_SIZE + TETROMINO_MAX_HEIGHT) * next_queue.size() as f64;
-
-        let dims: Rectangle = [0.0, 0.0, width, height];
-        self.render_rectangle(
-            dims,
-            &RectangleStyle::new(GRID_BG_COLOR).border(Border {
-                color: GRID_COLOR,
-                radius: GRID_THICKNESS,
-            }),
-        );
-
-        self.transform = self.transform.trans(BLOCK_SIZE, BLOCK_SIZE);
-        // drawing the next pieces
-        for i in 0..next_queue.size() {
-            if let Some(tetromino) = next_queue.get(i) {
-                self.render_tetromino(tetromino);
-            }
-            self.transform = self.transform.trans(0.0, BLOCK_SIZE + TETROMINO_MAX_HEIGHT);
-        }
-
-        self.transform = old_transform;
+    fn render_ghost_tetromino(&mut self, tetromino: &Tetromino) {
+        let old_draw_state = self.draw_state;
+        self.draw_state = self.draw_state.blend(graphics::draw_state::Blend::Multiply);
+        self.render_tetromino(tetromino);
+        self.draw_state = old_draw_state;
     }
 
     /// Helper to render a tetris block at `position` with `tetris_color`.
@@ -152,6 +84,84 @@ impl RenderTetrisPlayer for Piston2dOpenGlRenderer<'_> {
             &mut self.gl,
         );
     }
+
+    fn render_hold_queue(&mut self, player: &TetrisPlayer) {
+        // drawing a border for the hold piece
+        let old_transform = self.transform;
+        self.transform = self.transform.trans(
+            -(tetromino_box_width() + BLOCK_SIZE),
+            hidden_height(player.grid()),
+        );
+
+        let dims: Rectangle = [0.0, 0.0, tetromino_box_width(), tetromino_box_height(1)];
+        self.render_rectangle(dims, &BOX_STYLE);
+
+        // drawing the hold piece
+        if let Some(saved) = player.hold_queue() {
+            self.transform = self.transform.trans(BLOCK_SIZE, BLOCK_SIZE);
+            self.render_tetromino(saved);
+        }
+
+        self.transform = old_transform;
+    }
+
+    fn render_next_queue(&mut self, player: &TetrisPlayer) {
+        let Some(next_queue) = player.next_queue() else {
+            return;
+        };
+        // drawing a border for the fifo of next pieces
+        let old_transform = self.transform;
+
+        self.transform = self.transform.trans(
+            total_width(player.grid()) + BLOCK_SIZE,
+            hidden_height(player.grid()),
+        );
+
+        let dims: Rectangle = [
+            0.0,
+            0.0,
+            tetromino_box_width(),
+            tetromino_box_height(next_queue.size()),
+        ];
+        self.render_rectangle(dims, &BOX_STYLE);
+
+        self.transform = self.transform.trans(BLOCK_SIZE, BLOCK_SIZE);
+        // drawing the next pieces
+        for i in 0..next_queue.size() {
+            if let Some(tetromino) = next_queue.get(i) {
+                self.render_tetromino(tetromino);
+            }
+            self.transform = self.transform.trans(0.0, BLOCK_SIZE + TETROMINO_MAX_HEIGHT);
+        }
+
+        self.transform = old_transform;
+    }
+
+    fn render_garbage_queue(&mut self, player: &TetrisPlayer) {
+        if let Some(bottom_left_corner) = player.grid().positions().next() {
+            for i in 0..player.received_garbage() {
+                let position = bottom_left_corner - Position::new(1, i as i32);
+                self.render_tetris_block(&position, TetrisColor::Red);
+            }
+        }
+    }
+}
+
+fn tetromino_box_width() -> f64 {
+    BLOCK_SIZE + BLOCK_SIZE + TETROMINO_MAX_WIDTH
+}
+
+fn tetromino_box_height(nb_tetrominos: usize) -> f64 {
+    BLOCK_SIZE + (BLOCK_SIZE + TETROMINO_MAX_HEIGHT) * nb_tetrominos as f64
+}
+
+fn get_grid_matrix_rectangle(grid: &TetrisGrid) -> Rectangle {
+    [
+        0.0,
+        hidden_height(grid),
+        total_width(grid),
+        visible_height(grid),
+    ]
 }
 
 fn total_width(grid: &TetrisGrid) -> f64 {

@@ -27,22 +27,18 @@ pub enum RunningState {
 #[allow(missing_docs)]
 pub trait RenderTetrisPlayer {
     fn display_player(&mut self, player: &TetrisPlayer, state: RunningState, _game_clock: f64) {
-        self.display_tetris_grid(player);
-        self.display_tetromino_in_play(player, state);
-        self.display_hold_queue(player);
-        self.display_next_queue(player);
-        self.display_garbage_queue(player);
-    }
-
-    fn display_tetris_grid(&mut self, player: &TetrisPlayer) {
         self.render_tetris_grid(player.grid());
+        self.render_tetromino_in_play(player, state);
+        self.render_hold_queue(player);
+        self.render_next_queue(player);
+        self.render_garbage_queue(player);
     }
 
-    fn display_hold_queue(&mut self, _player: &TetrisPlayer) {}
-    fn display_next_queue(&mut self, _player: &TetrisPlayer) {}
-    fn display_garbage_queue(&mut self, _player: &TetrisPlayer) {}
+    fn render_hold_queue(&mut self, _player: &TetrisPlayer) {}
+    fn render_next_queue(&mut self, _player: &TetrisPlayer) {}
+    fn render_garbage_queue(&mut self, _player: &TetrisPlayer) {}
 
-    fn display_tetromino_in_play(&mut self, player: &TetrisPlayer, _state: RunningState) {
+    fn render_tetromino_in_play(&mut self, player: &TetrisPlayer, _state: RunningState) {
         self.render_tetromino(player.tetromino_in_play());
     }
 
@@ -58,5 +54,6 @@ pub trait RenderTetrisPlayer {
             self.render_tetris_block(block, tetromino.color());
         }
     }
+    fn render_ghost_tetromino(&mut self, _tetromino: &Tetromino) {}
     fn render_tetris_block(&mut self, position: &Position, tetris_color: TetrisColor);
 }
