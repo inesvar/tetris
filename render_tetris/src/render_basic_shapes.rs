@@ -1,5 +1,5 @@
-use super::{Piston2dOpenGlRenderer, Position, Rectangle, TextStyle};
-use graphics::{rectangle, types::Color, CharacterCache, Transformed};
+use super::{Piston2dOpenGlRenderer, Position, TextStyle};
+use graphics::{types::Rectangle, CharacterCache, Rectangle as RectangleStyle, Transformed};
 
 pub trait RenderBasicShapes {
     fn render_text_with_content(
@@ -8,17 +8,12 @@ pub trait RenderBasicShapes {
         content: &str,
         center: &Position,
     );
-    fn render_rectangle(&mut self, rect: &Rectangle, color: Color);
+    fn render_rectangle<R: Into<Rectangle>>(&mut self, rect: R, style: &RectangleStyle);
 }
 
 impl RenderBasicShapes for Piston2dOpenGlRenderer<'_> {
-    fn render_rectangle(&mut self, rect: &Rectangle, color: Color) {
-        rectangle(
-            color,
-            rect.get_absolute_dimensions(),
-            self.transform,
-            &mut self.gl,
-        );
+    fn render_rectangle<R: Into<Rectangle>>(&mut self, rect: R, style: &RectangleStyle) {
+        style.draw(rect, &self.draw_state, self.transform, &mut self.gl);
     }
 
     fn render_text_with_content(&mut self, text: &TextStyle, content: &str, center: &Position) {

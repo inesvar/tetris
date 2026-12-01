@@ -5,7 +5,7 @@ use super::key_input::KeyInput;
 use super::text_input::TextInput;
 use super::{CURSOR_BLINK_PERIOD, WINDOW_HALF_WIDTH};
 use core_tetris::render::RunningState;
-use graphics::Transformed;
+use graphics::{Rectangle as RectangleStyle, Transformed};
 use render_tetris::Text;
 use render_tetris::{Piston2dOpenGlRenderer, Position, RenderBasicShapes};
 
@@ -54,7 +54,10 @@ impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
     }
 
     fn render_button(&mut self, button: &Button) {
-        self.render_rectangle(&button.rect.get(), button.color());
+        self.render_rectangle(
+            button.rect.get().get_piston_rectangle(),
+            &RectangleStyle::new(button.color()),
+        );
 
         self.render_text_with_content(
             &button.text.visual,

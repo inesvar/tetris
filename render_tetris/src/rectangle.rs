@@ -30,7 +30,7 @@ impl Rectangle {
         rectangle::centered([0.0, 0.0, self.width / 2.0, self.height / 2.0])
     }
 
-    pub fn get_absolute_dimensions(&self) -> types::Rectangle {
+    pub fn get_piston_rectangle(&self) -> types::Rectangle {
         rectangle::centered([
             self.center.x,
             self.center.y,
