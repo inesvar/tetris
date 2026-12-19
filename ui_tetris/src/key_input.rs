@@ -41,6 +41,10 @@ impl Clickable for KeyInput {
     }
 
     fn handle_left_click_release(&mut self) {}
+
+    fn is_focused(&self) -> bool {
+        self.text_input.is_focused()
+    }
 }
 
 impl Bounded for KeyInput {

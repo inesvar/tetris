@@ -52,6 +52,10 @@ impl Clickable for Button {
     fn handle_left_click_release(&mut self) {
         self.is_pressed = false;
     }
+
+    fn is_focused(&self) -> bool {
+        self.is_pressed
+    }
 }
 
 impl Bounded for Button {
@@ -70,9 +74,5 @@ impl Button {
         let has_been_pressed = self.has_been_pressed;
         self.has_been_pressed = false;
         has_been_pressed
-    }
-
-    pub(super) fn is_pressed(&self) -> bool {
-        self.is_pressed
     }
 }

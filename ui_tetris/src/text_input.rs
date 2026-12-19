@@ -57,6 +57,10 @@ impl Clickable for TextInput {
     }
 
     fn handle_left_click_release(&mut self) {}
+
+    fn is_focused(&self) -> bool {
+        self.focused
+    }
 }
 
 impl Bounded for TextInput {
@@ -84,10 +88,6 @@ impl TextInput {
         if self.focused {
             self.text.push_str(text);
         }
-    }
-
-    pub(super) fn is_focused(&self) -> bool {
-        self.focused
     }
 
     pub(super) fn text_content(&self, display_cursor: bool) -> &str {

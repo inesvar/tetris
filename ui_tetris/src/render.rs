@@ -1,5 +1,6 @@
 //! Implement [RenderTetrisUi] for [Piston2dOpenGlRenderer] (rendering [InteractiveWidgetManager] composed of [Text], [TextInput], [KeyInput], [Button]).
 use super::button::Button;
+use super::clickable::Clickable;
 use super::interactive_widget_manager::{InteractiveWidgetManager, TextType};
 use super::key_input::KeyInput;
 use super::text_input::TextInput;
@@ -51,7 +52,7 @@ impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
     }
 
     fn render_button(&mut self, button: &Button) {
-        let color = if button.is_pressed() { GRAY } else { SILVER };
+        let color = if button.is_focused() { GRAY } else { SILVER };
         self.render_rectangle(button.rect.get(), &RectangleStyle::new(color));
 
         self.render_text_with_content(
