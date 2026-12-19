@@ -1,5 +1,5 @@
 use super::{Piston2dOpenGlRenderer, Position, TextStyle};
-use graphics::{types::Rectangle, CharacterCache, Rectangle as RectangleStyle, Transformed};
+use graphics::{types::Rectangle, CharacterCache, Rectangle as RectangleStyle};
 
 pub trait RenderBasicShapes {
     fn render_text_with_content(
@@ -17,32 +17,25 @@ impl RenderBasicShapes for Piston2dOpenGlRenderer<'_> {
     }
 
     fn render_text_with_content(&mut self, text: &TextStyle, content: &str, center: &Position) {
-        let old_transform = self.transform;
-
         let font = if text.use_tetris_font {
             &mut self.assets.tetris_font
         } else {
             &mut self.assets.main_font
         };
 
-        let char = font.character(text.view.font_size, 'A').unwrap();
-        let top = char.top();
-
+        let top = font.character(text.view.font_size, 'A').unwrap().top();
         let text_width = font.width(text.view.font_size, content).unwrap();
-        self.transform = self
-            .transform
-            .trans(center.x - text_width / 2.0, center.y + top / 2.0);
+        let top_left = [center.x - text_width / 2.0, center.y + top / 2.0];
 
         text.view
-            .draw(
+            .draw_pos(
                 content,
+                top_left,
                 font,
                 &self.draw_state,
                 self.transform,
                 &mut self.gl,
             )
             .unwrap();
-
-        self.transform = old_transform;
     }
 }
