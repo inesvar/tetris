@@ -1,8 +1,7 @@
 use super::clickable::{Bounded, Clickable};
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH};
-use graphics::ellipse::centered;
-use graphics::types::{Rectangle, Scalar};
-use render_tetris::{rectangle, Position};
+use graphics::types::Scalar;
+use render_tetris::{Position, Rectangle};
 use std::cell::Cell;
 
 #[derive(Clone)]
@@ -32,7 +31,10 @@ impl Button {
         text: &str,
     ) -> Self {
         Self {
-            rect: Cell::new(centered([center_x, center_y, width / 2.0, height / 2.0])),
+            rect: Cell::new(Rectangle::new(
+                Position::new(center_x, center_y),
+                Position::new(width, height),
+            )),
             text: text.to_string(),
             has_been_pressed: false,
             is_pressed: false,
@@ -61,7 +63,7 @@ impl Clickable for Button {
 
 impl Bounded for Button {
     fn contains(&self, pos: Position) -> bool {
-        rectangle::contains(self.rect.get(), pos)
+        self.rect.get().contains(pos)
     }
 }
 

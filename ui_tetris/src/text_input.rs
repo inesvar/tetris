@@ -1,11 +1,9 @@
 use super::StringEndingWithCursor;
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_Y_SPACING};
 use crate::clickable::{Bounded, Clickable};
-use graphics::ellipse::centered;
 use graphics::math::Scalar;
-use graphics::types::Rectangle;
 use piston::Key;
-use render_tetris::{rectangle, Position, Text, TextStyle};
+use render_tetris::{Position, Rectangle, Text, TextStyle};
 
 pub struct TextInput {
     pub(super) rect: Rectangle,
@@ -37,7 +35,10 @@ impl TextInput {
         info_text: &str,
     ) -> Self {
         Self {
-            rect: centered([center_x, center_y, width / 2.0, height / 2.0]),
+            rect: Rectangle::new(
+                Position::new(center_x, center_y),
+                Position::new(width, height),
+            ),
             info_text: Text::new(
                 info_text.to_string(),
                 TextStyle::light(),
@@ -65,7 +66,7 @@ impl Clickable for TextInput {
 
 impl Bounded for TextInput {
     fn contains(&self, pos: Position) -> bool {
-        rectangle::contains(self.rect, pos)
+        self.rect.contains(pos)
     }
 }
 

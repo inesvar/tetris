@@ -1,27 +1,18 @@
 //! Implement `trait` [RenderTetrisPlayer] for [Piston2dOpenGlRenderer].
+use crate::{Rectangle, GRID_BG_COLOR, GRID_COLOR, GRID_THICKNESS};
+
+use super::Position as FloatingPosition;
 use super::{Piston2dOpenGlRenderer, RenderBasicShapes};
 use super::{
-    BLOCK_SIZE, DEFAULT_GRID_X, DEFAULT_GRID_Y, GRID_BG_COLOR, GRID_COLOR, GRID_THICKNESS,
-    TETROMINO_MAX_HEIGHT, TETROMINO_MAX_WIDTH,
+    BLOCK_SIZE, DEFAULT_GRID_X, DEFAULT_GRID_Y, TETROMINO_MAX_HEIGHT, TETROMINO_MAX_WIDTH,
 };
 use core_tetris::Tetromino;
 use core_tetris::{
     render::{RenderTetrisPlayer, RunningState},
     Position, TetrisColor, TetrisGrid, TetrisPlayer,
 };
-use graphics::rectangle::Border;
-use graphics::rectangle::Shape::Square;
-use graphics::types::{Rectangle, Scalar};
-use graphics::{rectangle, Image, Rectangle as RectangleStyle, Transformed};
-
-const BOX_STYLE: RectangleStyle = RectangleStyle {
-    color: GRID_BG_COLOR,
-    shape: Square,
-    border: Some(Border {
-        color: GRID_COLOR,
-        radius: GRID_THICKNESS,
-    }),
-};
+use graphics::types::Scalar;
+use graphics::{rectangle, Image, Transformed};
 
 impl RenderTetrisPlayer for Piston2dOpenGlRenderer<'_> {
     fn display_player(&mut self, player: &TetrisPlayer, state: RunningState, game_clock: f64) {
@@ -42,7 +33,8 @@ impl RenderTetrisPlayer for Piston2dOpenGlRenderer<'_> {
     }
 
     fn render_tetris_grid(&mut self, grid: &TetrisGrid) {
-        self.render_rectangle(get_grid_matrix_rectangle(grid), &BOX_STYLE);
+        self.render_rectangle(get_grid_matrix_rectangle(grid), GRID_BG_COLOR);
+        self.render_rectangle_border(get_grid_matrix_rectangle(grid), GRID_COLOR, GRID_THICKNESS);
 
         for position in grid.positions() {
             if let Some(tetris_color) = grid[&position] {
@@ -92,9 +84,13 @@ impl RenderTetrisPlayer for Piston2dOpenGlRenderer<'_> {
             -(tetromino_box_width() + BLOCK_SIZE),
             hidden_height(player.grid()),
         );
+        let dims: Rectangle = Rectangle::new(
+            FloatingPosition::new(0.0, 0.0),
+            FloatingPosition::new(tetromino_box_width(), tetromino_box_height(1)),
+        );
 
-        let dims: Rectangle = [0.0, 0.0, tetromino_box_width(), tetromino_box_height(1)];
-        self.render_rectangle(dims, &BOX_STYLE);
+        self.render_rectangle(dims, GRID_BG_COLOR);
+        self.render_rectangle_border(dims, GRID_COLOR, GRID_THICKNESS);
 
         // drawing the hold piece
         if let Some(saved) = player.hold_queue() {
@@ -117,13 +113,16 @@ impl RenderTetrisPlayer for Piston2dOpenGlRenderer<'_> {
             hidden_height(player.grid()),
         );
 
-        let dims: Rectangle = [
-            0.0,
-            0.0,
-            tetromino_box_width(),
-            tetromino_box_height(next_queue.size()),
-        ];
-        self.render_rectangle(dims, &BOX_STYLE);
+        let dims: Rectangle = Rectangle::new(
+            FloatingPosition::new(0.0, 0.0),
+            FloatingPosition::new(
+                tetromino_box_width(),
+                tetromino_box_height(next_queue.size()),
+            ),
+        );
+
+        self.render_rectangle(dims, GRID_BG_COLOR);
+        self.render_rectangle_border(dims, GRID_COLOR, GRID_THICKNESS);
 
         self.transform = self.transform.trans(BLOCK_SIZE, BLOCK_SIZE);
         // drawing the next pieces
@@ -156,12 +155,10 @@ fn tetromino_box_height(nb_tetrominos: usize) -> f64 {
 }
 
 fn get_grid_matrix_rectangle(grid: &TetrisGrid) -> Rectangle {
-    [
-        0.0,
-        hidden_height(grid),
-        total_width(grid),
-        visible_height(grid),
-    ]
+    Rectangle::new(
+        FloatingPosition::new(0.0, hidden_height(grid)),
+        FloatingPosition::new(total_width(grid), visible_height(grid)),
+    )
 }
 
 fn total_width(grid: &TetrisGrid) -> f64 {

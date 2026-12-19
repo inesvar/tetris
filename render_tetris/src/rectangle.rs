@@ -1,14 +1,25 @@
-use crate::Position;
-use graphics::types::Rectangle;
+use super::Position;
 
-pub fn get_center([x, y, w, h]: Rectangle) -> Position {
-    Position::new(x + w / 2.0, y + h / 2.0)
+#[derive(Clone, Copy)]
+pub struct Rectangle {
+    pub(super) center: Position,
+    pub(super) size: Position,
 }
 
-pub fn get_relative_rect([_, _, w, h]: Rectangle) -> Rectangle {
-    [-w / 2.0, -h / 2.0, w, h]
-}
+impl Rectangle {
+    pub fn new(center: Position, size: Position) -> Self {
+        Self { center, size }
+    }
 
-pub fn contains([x, y, w, h]: Rectangle, pos: Position) -> bool {
-    x <= pos.x && pos.x <= x + w && pos.y >= y && pos.y <= y + h
+    pub fn get_center(&self) -> Position {
+        self.center
+    }
+
+    pub fn get_relative_rect(&self) -> Rectangle {
+        Rectangle::new(Position::default(), self.size)
+    }
+
+    pub fn contains(&self, pos: Position) -> bool {
+        (pos.x - self.center.x).abs() <= self.size.x && (pos.y - self.center.y).abs() <= self.size.y
+    }
 }
