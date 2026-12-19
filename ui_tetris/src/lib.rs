@@ -1,5 +1,6 @@
 //! User interface components of the executable.
 mod button;
+mod clickable;
 mod constants;
 pub mod interactive_widget_manager;
 pub mod interactive_widget_managers_creation;

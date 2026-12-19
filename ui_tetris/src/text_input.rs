@@ -1,5 +1,6 @@
 use super::StringEndingWithCursor;
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_Y_SPACING};
+use crate::clickable::{Bounded, Clickable};
 use graphics::color;
 use graphics::ellipse::centered;
 use graphics::math::Scalar;
@@ -49,11 +50,23 @@ impl TextInput {
             focused: false,
         }
     }
+}
 
-    pub(super) fn handle_left_click(&mut self, cursor_position: &[Scalar; 2]) {
-        self.focused = rectangle::contains(self.rect, cursor_position.into());
+impl Clickable for TextInput {
+    fn handle_left_click(&mut self, cursor_position: &[Scalar; 2]) {
+        self.focused = self.contains(cursor_position.into());
     }
 
+    fn handle_left_click_release(&mut self) {}
+}
+
+impl Bounded for TextInput {
+    fn contains(&self, pos: Position) -> bool {
+        rectangle::contains(self.rect, pos)
+    }
+}
+
+impl TextInput {
     pub(super) fn handle_key_press(&mut self, key: Key) {
         if self.focused {
             match key {

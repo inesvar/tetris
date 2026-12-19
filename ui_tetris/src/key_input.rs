@@ -1,7 +1,9 @@
+use crate::clickable::{Bounded, Clickable};
 use crate::text_input::TextInput;
 use crate::{DEFAULT_KEY_INPUT_HEIGHT, DEFAULT_KEY_INPUT_WIDTH};
 use graphics::math::Scalar;
 use piston::Key;
+use render_tetris::Position;
 
 pub struct KeyInput {
     pub(super) text_input: TextInput,
@@ -31,11 +33,23 @@ impl KeyInput {
             initial_keys: keys.to_vec(),
         }
     }
+}
 
-    pub(super) fn handle_left_click(&mut self, cursor_position: &[Scalar; 2]) {
+impl Clickable for KeyInput {
+    fn handle_left_click(&mut self, cursor_position: &[Scalar; 2]) {
         self.text_input.handle_left_click(cursor_position);
     }
 
+    fn handle_left_click_release(&mut self) {}
+}
+
+impl Bounded for KeyInput {
+    fn contains(&self, pos: Position) -> bool {
+        self.text_input.contains(pos)
+    }
+}
+
+impl KeyInput {
     pub(super) fn handle_key_press(&mut self, key: Key) {
         if self.text_input.focused {
             match key {

@@ -1,3 +1,4 @@
+use super::clickable::Clickable;
 use super::HOST_PORT;
 use super::{button::Button, key_input::KeyInput, text_input::TextInput, PlayerConfig, ViewState};
 use arboard::Clipboard;
@@ -141,6 +142,13 @@ impl InteractiveWidgetManager {
     }
 
     pub fn handle_left_click_release(&mut self) {
+        for text_input in self.text_inputs.values_mut() {
+            text_input.handle_left_click_release();
+        }
+        for key_input in self.key_inputs.values_mut() {
+            key_input.handle_left_click_release();
+        }
+
         for button in self.buttons.values_mut() {
             button.handle_left_click_release();
         }

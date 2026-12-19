@@ -1,3 +1,4 @@
+use super::clickable::{Bounded, Clickable};
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH};
 use graphics::color::{GRAY, SILVER};
 use graphics::ellipse::centered;
@@ -44,7 +45,29 @@ impl Button {
             is_pressed: false,
         }
     }
+}
 
+impl Clickable for Button {
+    fn handle_left_click(&mut self, cursor_position: &[Scalar; 2]) {
+        if self.contains(cursor_position.into()) {
+            println!("button press");
+            self.is_pressed = true;
+            self.has_been_pressed = true;
+        };
+    }
+
+    fn handle_left_click_release(&mut self) {
+        self.is_pressed = false;
+    }
+}
+
+impl Bounded for Button {
+    fn contains(&self, pos: Position) -> bool {
+        rectangle::contains(self.rect.get(), pos)
+    }
+}
+
+impl Button {
     // TODO: see if it's really useful
     pub(super) fn peek_has_been_pressed(&self) -> bool {
         self.has_been_pressed
@@ -54,18 +77,6 @@ impl Button {
         let has_been_pressed = self.has_been_pressed;
         self.has_been_pressed = false;
         has_been_pressed
-    }
-
-    pub(super) fn handle_left_click(&mut self, cursor_position: &[Scalar; 2]) {
-        if rectangle::contains(self.rect.get(), cursor_position.into()) {
-            println!("button press");
-            self.is_pressed = true;
-            self.has_been_pressed = true;
-        };
-    }
-
-    pub(super) fn handle_left_click_release(&mut self) {
-        self.is_pressed = false;
     }
 
     pub(super) fn color(&self) -> Color {
