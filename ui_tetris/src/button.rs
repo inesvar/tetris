@@ -49,7 +49,7 @@ impl Clickable for Button {
         };
     }
 
-    fn handle_left_click_release(&mut self) {
+    fn handle_left_click_release(&mut self, _: Position) {
         self.is_pressed = false;
     }
 

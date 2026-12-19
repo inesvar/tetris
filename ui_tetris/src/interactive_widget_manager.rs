@@ -140,16 +140,16 @@ impl InteractiveWidgetManager {
         }
     }
 
-    pub fn handle_left_click_release(&mut self) {
+    pub fn handle_left_click_release(&mut self, cursor_position: Position) {
         for text_input in self.text_inputs.values_mut() {
-            text_input.handle_left_click_release();
+            text_input.handle_left_click_release(cursor_position);
         }
         for key_input in self.key_inputs.values_mut() {
-            key_input.handle_left_click_release();
+            key_input.handle_left_click_release(cursor_position);
         }
 
         for button in self.buttons.values_mut() {
-            button.handle_left_click_release();
+            button.handle_left_click_release(cursor_position);
         }
     }
 

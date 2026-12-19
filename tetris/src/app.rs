@@ -62,7 +62,8 @@ impl App {
 
     pub fn handle_mouse_release(&mut self, button: MouseButton) {
         if button == MouseButton::Left {
-            self.widget_manager.handle_left_click_release();
+            self.widget_manager
+                .handle_left_click_release(self.cursor_position.into());
         }
     }
 

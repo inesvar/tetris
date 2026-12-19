@@ -56,7 +56,7 @@ impl Clickable for TextInput {
         self.focused = self.contains(cursor_position);
     }
 
-    fn handle_left_click_release(&mut self) {}
+    fn handle_left_click_release(&mut self, _: Position) {}
 
     fn is_focused(&self) -> bool {
         self.focused
