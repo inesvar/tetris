@@ -36,7 +36,7 @@ impl KeyInput {
 }
 
 impl Clickable for KeyInput {
-    fn handle_left_click(&mut self, cursor_position: &[Scalar; 2]) {
+    fn handle_left_click(&mut self, cursor_position: Position) {
         self.text_input.handle_left_click(cursor_position);
     }
 

@@ -12,8 +12,8 @@ impl Position {
     }
 }
 
-impl From<&[Scalar; 2]> for Position {
-    fn from(&[x, y]: &[Scalar; 2]) -> Self {
+impl From<[Scalar; 2]> for Position {
+    fn from([x, y]: [Scalar; 2]) -> Self {
         Self::new(x, y)
     }
 }

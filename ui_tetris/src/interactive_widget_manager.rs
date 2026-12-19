@@ -3,10 +3,9 @@ use super::HOST_PORT;
 use super::{button::Button, key_input::KeyInput, text_input::TextInput, PlayerConfig, ViewState};
 use arboard::Clipboard;
 use core_tetris::TetrisCommand;
-use graphics::math::Scalar;
 use local_ip_address::local_ip;
 use piston::Key;
-use render_tetris::Text;
+use render_tetris::{Position, Text};
 use std::collections::HashMap;
 use std::fmt;
 use tetris_engine::Keybindings;
@@ -128,7 +127,7 @@ pub struct InteractiveWidgetManager {
 }
 
 impl InteractiveWidgetManager {
-    pub fn handle_left_click(&mut self, cursor_position: &[Scalar; 2]) {
+    pub fn handle_left_click(&mut self, cursor_position: Position) {
         for text_input in self.text_inputs.values_mut() {
             text_input.handle_left_click(cursor_position);
         }

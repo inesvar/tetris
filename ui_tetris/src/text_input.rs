@@ -52,8 +52,8 @@ impl TextInput {
 }
 
 impl Clickable for TextInput {
-    fn handle_left_click(&mut self, cursor_position: &[Scalar; 2]) {
-        self.focused = self.contains(cursor_position.into());
+    fn handle_left_click(&mut self, cursor_position: Position) {
+        self.focused = self.contains(cursor_position);
     }
 
     fn handle_left_click_release(&mut self) {}
