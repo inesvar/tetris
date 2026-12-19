@@ -1,4 +1,4 @@
-use crate::clickable::{Bounded, Clickable};
+use crate::clickable::Clickable;
 use crate::text_input::TextInput;
 use crate::{DEFAULT_KEY_INPUT_HEIGHT, DEFAULT_KEY_INPUT_WIDTH};
 use graphics::math::Scalar;
@@ -44,12 +44,6 @@ impl Clickable for KeyInput {
 
     fn is_focused(&self) -> bool {
         self.text_input.is_focused()
-    }
-}
-
-impl Bounded for KeyInput {
-    fn contains(&self, pos: Position) -> bool {
-        self.text_input.contains(pos)
     }
 }
 

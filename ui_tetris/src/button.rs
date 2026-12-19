@@ -1,4 +1,4 @@
-use super::clickable::{Bounded, Clickable};
+use super::clickable::Clickable;
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH};
 use graphics::types::Scalar;
 use render_tetris::{Position, Rectangle};
@@ -44,13 +44,13 @@ impl Button {
 
 impl Clickable for Button {
     fn handle_left_click(&mut self, cursor_position: Position) {
-        if self.contains(cursor_position) {
+        if self.rect.get().contains(cursor_position) {
             self.is_pressed = true;
         };
     }
 
     fn handle_left_click_release(&mut self, cursor_position: Position) {
-        if self.contains(cursor_position) && self.is_pressed {
+        if self.rect.get().contains(cursor_position) && self.is_pressed {
             self.has_been_pressed = true;
         };
         self.is_pressed = false;
@@ -58,12 +58,6 @@ impl Clickable for Button {
 
     fn is_focused(&self) -> bool {
         self.is_pressed
-    }
-}
-
-impl Bounded for Button {
-    fn contains(&self, pos: Position) -> bool {
-        self.rect.get().contains(pos)
     }
 }
 

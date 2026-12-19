@@ -1,6 +1,6 @@
 use super::StringEndingWithCursor;
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_Y_SPACING};
-use crate::clickable::{Bounded, Clickable};
+use crate::clickable::Clickable;
 use graphics::math::Scalar;
 use piston::Key;
 use render_tetris::{Position, Rectangle, Text, TextStyle};
@@ -54,19 +54,13 @@ impl TextInput {
 
 impl Clickable for TextInput {
     fn handle_left_click(&mut self, cursor_position: Position) {
-        self.focused = self.contains(cursor_position);
+        self.focused = self.rect.contains(cursor_position);
     }
 
     fn handle_left_click_release(&mut self, _: Position) {}
 
     fn is_focused(&self) -> bool {
         self.focused
-    }
-}
-
-impl Bounded for TextInput {
-    fn contains(&self, pos: Position) -> bool {
-        self.rect.contains(pos)
     }
 }
 
