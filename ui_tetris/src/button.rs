@@ -43,13 +43,14 @@ impl Button {
 impl Clickable for Button {
     fn handle_left_click(&mut self, cursor_position: Position) {
         if self.contains(cursor_position) {
-            println!("button press");
             self.is_pressed = true;
-            self.has_been_pressed = true;
         };
     }
 
-    fn handle_left_click_release(&mut self, _: Position) {
+    fn handle_left_click_release(&mut self, cursor_position: Position) {
+        if self.contains(cursor_position) && self.is_pressed {
+            self.has_been_pressed = true;
+        };
         self.is_pressed = false;
     }
 
