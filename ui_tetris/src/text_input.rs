@@ -1,11 +1,11 @@
 use super::StringEndingWithCursor;
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_Y_SPACING};
 use graphics::color;
+use graphics::ellipse::centered;
 use graphics::math::Scalar;
-use graphics::types::Color;
+use graphics::types::{Color, Rectangle};
 use piston::Key;
-use render_tetris::{Position, Rectangle};
-use render_tetris::{Text, TextStyle};
+use render_tetris::{rectangle, Position, Text, TextStyle};
 
 pub struct TextInput {
     pub(super) rect: Rectangle,
@@ -37,7 +37,7 @@ impl TextInput {
         info_text: &str,
     ) -> Self {
         Self {
-            rect: Rectangle::new(center_x, center_y, width, height),
+            rect: centered([center_x, center_y, width / 2.0, height / 2.0]),
             info_text: Text::new(
                 info_text.to_string(),
                 TextStyle::light(),
@@ -51,7 +51,7 @@ impl TextInput {
     }
 
     pub(super) fn handle_left_click(&mut self, cursor_position: &[Scalar; 2]) {
-        self.focused = self.rect.contains(cursor_position);
+        self.focused = rectangle::contains(self.rect, cursor_position.into());
     }
 
     pub(super) fn handle_key_press(&mut self, key: Key) {

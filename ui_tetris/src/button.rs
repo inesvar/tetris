@@ -1,8 +1,8 @@
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH};
 use graphics::color::{GRAY, SILVER};
-use graphics::types::{Color, Scalar};
-use render_tetris::{Position, Rectangle};
-use render_tetris::{Text, TextStyle};
+use graphics::ellipse::centered;
+use graphics::types::{Color, Rectangle, Scalar};
+use render_tetris::{rectangle, Position, Text, TextStyle};
 use std::cell::Cell;
 
 /// Button that changes color when pressed.
@@ -13,7 +13,7 @@ pub struct Button {
     pub(super) text: Text,
     color: Color,
     color_when_pressed: Color,
-    has_been_pressed: bool,
+    has_been_pressed: bool, // TODO: probably overkill at 60fps, and won't be used at faster rates
     is_pressed: bool,
 }
 
@@ -36,7 +36,7 @@ impl Button {
         text: &str,
     ) -> Self {
         Self {
-            rect: Cell::new(Rectangle::new(center_x, center_y, width, height)),
+            rect: Cell::new(centered([center_x, center_y, width / 2.0, height / 2.0])),
             text: Text::new(text.to_string(), TextStyle::dark(), Position::default()),
             color: SILVER,
             color_when_pressed: GRAY,
@@ -57,7 +57,7 @@ impl Button {
     }
 
     pub(super) fn handle_left_click(&mut self, cursor_position: &[Scalar; 2]) {
-        if self.rect.get().contains(cursor_position) {
+        if rectangle::contains(self.rect.get(), cursor_position.into()) {
             println!("button press");
             self.is_pressed = true;
             self.has_been_pressed = true;

@@ -6,7 +6,7 @@ use super::text_input::TextInput;
 use super::{CURSOR_BLINK_PERIOD, WINDOW_HALF_WIDTH};
 use core_tetris::render::RunningState;
 use graphics::{Rectangle as RectangleStyle, Transformed};
-use render_tetris::Text;
+use render_tetris::{rectangle, Text};
 use render_tetris::{Piston2dOpenGlRenderer, Position, RenderBasicShapes};
 
 /// Rendering an [InteractiveWidgetManager].
@@ -29,12 +29,12 @@ pub trait RenderTetrisUi: RenderBasicShapes {
 impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
     fn render_text_input(&mut self, input: &TextInput) {
         let old_transform = self.transform;
-        let (center_x, center_y) = input.rect.get_center();
-        self.transform = self.transform.trans(center_x, center_y);
+        let Position { x, y } = rectangle::get_center(input.rect);
+        self.transform = self.transform.trans(x, y);
 
         let outline_rect = graphics::Rectangle::new_border(input.border_color(), 1.0);
         outline_rect.draw(
-            input.rect.get_dimensions(),
+            rectangle::get_relative_rect(input.rect),
             &self.draw_state,
             self.transform,
             &mut self.gl,
@@ -54,15 +54,12 @@ impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
     }
 
     fn render_button(&mut self, button: &Button) {
-        self.render_rectangle(
-            button.rect.get().get_piston_rectangle(),
-            &RectangleStyle::new(button.color()),
-        );
+        self.render_rectangle(button.rect.get(), &RectangleStyle::new(button.color()));
 
         self.render_text_with_content(
             &button.text.visual,
             &button.text.content,
-            &button.rect.get().center,
+            &rectangle::get_center(button.rect.get()),
         );
     }
 
