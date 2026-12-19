@@ -1,19 +1,14 @@
 use super::clickable::{Bounded, Clickable};
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH};
-use graphics::color::{GRAY, SILVER};
 use graphics::ellipse::centered;
-use graphics::types::{Color, Rectangle, Scalar};
+use graphics::types::{Rectangle, Scalar};
 use render_tetris::{rectangle, Position, Text, TextStyle};
 use std::cell::Cell;
 
-/// Button that changes color when pressed.
-/// The widget manager will know the button was pressed when it makes its next query.
 #[derive(Clone)]
 pub struct Button {
     pub(super) rect: Cell<Rectangle>,
     pub(super) text: Text,
-    color: Color,
-    color_when_pressed: Color,
     has_been_pressed: bool, // TODO: probably overkill at 60fps, and won't be used at faster rates
     is_pressed: bool,
 }
@@ -39,8 +34,6 @@ impl Button {
         Self {
             rect: Cell::new(centered([center_x, center_y, width / 2.0, height / 2.0])),
             text: Text::new(text.to_string(), TextStyle::dark(), Position::default()),
-            color: SILVER,
-            color_when_pressed: GRAY,
             has_been_pressed: false,
             is_pressed: false,
         }
@@ -79,11 +72,7 @@ impl Button {
         has_been_pressed
     }
 
-    pub(super) fn color(&self) -> Color {
-        if self.is_pressed {
-            self.color_when_pressed
-        } else {
-            self.color
-        }
+    pub(super) fn is_pressed(&self) -> bool {
+        self.is_pressed
     }
 }

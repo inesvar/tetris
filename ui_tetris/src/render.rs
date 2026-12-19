@@ -5,6 +5,7 @@ use super::key_input::KeyInput;
 use super::text_input::TextInput;
 use super::{CURSOR_BLINK_PERIOD, WINDOW_HALF_WIDTH};
 use core_tetris::render::RunningState;
+use graphics::color::{GRAY, RED, SILVER};
 use graphics::{Rectangle as RectangleStyle, Transformed};
 use render_tetris::{rectangle, Text};
 use render_tetris::{Piston2dOpenGlRenderer, Position, RenderBasicShapes};
@@ -32,13 +33,9 @@ impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
         let Position { x, y } = rectangle::get_center(input.rect);
         self.transform = self.transform.trans(x, y);
 
-        let outline_rect = graphics::Rectangle::new_border(input.border_color(), 1.0);
-        outline_rect.draw(
-            rectangle::get_relative_rect(input.rect),
-            &self.draw_state,
-            self.transform,
-            &mut self.gl,
-        );
+        let color = if input.is_focused() { RED } else { SILVER };
+        let outline_rect = graphics::Rectangle::new_border(color, 1.0);
+        outline_rect.draw(rectangle::get_relative_rect(input.rect), &self.draw_state, self.transform, &mut self.gl);
 
         let display_cursor = self.elapsed_secs() % CURSOR_BLINK_PERIOD < CURSOR_BLINK_PERIOD / 2.0;
 
@@ -54,7 +51,8 @@ impl RenderTetrisUi for Piston2dOpenGlRenderer<'_> {
     }
 
     fn render_button(&mut self, button: &Button) {
-        self.render_rectangle(button.rect.get(), &RectangleStyle::new(button.color()));
+        let color = if button.is_pressed() { GRAY } else { SILVER };
+        self.render_rectangle(button.rect.get(), &RectangleStyle::new(color));
 
         self.render_text_with_content(
             &button.text.visual,

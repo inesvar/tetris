@@ -1,10 +1,9 @@
 use super::StringEndingWithCursor;
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_Y_SPACING};
 use crate::clickable::{Bounded, Clickable};
-use graphics::color;
 use graphics::ellipse::centered;
 use graphics::math::Scalar;
-use graphics::types::{Color, Rectangle};
+use graphics::types::Rectangle;
 use piston::Key;
 use render_tetris::{rectangle, Position, Text, TextStyle};
 
@@ -87,12 +86,8 @@ impl TextInput {
         }
     }
 
-    pub(super) fn border_color(&self) -> Color {
-        if self.focused {
-            color::RED
-        } else {
-            color::SILVER
-        }
+    pub(super) fn is_focused(&self) -> bool {
+        self.focused
     }
 
     pub(super) fn text_content(&self, display_cursor: bool) -> &str {
