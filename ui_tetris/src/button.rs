@@ -2,13 +2,13 @@ use super::clickable::{Bounded, Clickable};
 use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH};
 use graphics::ellipse::centered;
 use graphics::types::{Rectangle, Scalar};
-use render_tetris::{rectangle, Position, Text, TextStyle};
+use render_tetris::{rectangle, Position};
 use std::cell::Cell;
 
 #[derive(Clone)]
 pub struct Button {
     pub(super) rect: Cell<Rectangle>,
-    pub(super) text: Text,
+    pub(super) text: String,
     has_been_pressed: bool, // TODO: probably overkill at 60fps, and won't be used at faster rates
     is_pressed: bool,
 }
@@ -33,7 +33,7 @@ impl Button {
     ) -> Self {
         Self {
             rect: Cell::new(centered([center_x, center_y, width / 2.0, height / 2.0])),
-            text: Text::new(text.to_string(), TextStyle::dark(), Position::default()),
+            text: text.to_string(),
             has_been_pressed: false,
             is_pressed: false,
         }
