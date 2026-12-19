@@ -1,6 +1,5 @@
 use super::clickable::Clickable;
-use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH};
-use graphics::types::Scalar;
+use super::DEFAULT_BUTTON_SIZE;
 use render_tetris::{Position, Rectangle};
 use std::cell::Cell;
 
@@ -13,28 +12,13 @@ pub struct Button {
 }
 
 impl Button {
-    pub(super) fn new(center_x: Scalar, center_y: Scalar, text: &str) -> Self {
-        Self::new_custom_size(
-            center_x,
-            center_y,
-            DEFAULT_BUTTON_WIDTH,
-            DEFAULT_BUTTON_HEIGHT,
-            text,
-        )
+    pub(super) fn new(center: Position, text: &str) -> Self {
+        Self::new_custom_size(center, DEFAULT_BUTTON_SIZE, text)
     }
 
-    pub(super) fn new_custom_size(
-        center_x: Scalar,
-        center_y: Scalar,
-        width: Scalar,
-        height: Scalar,
-        text: &str,
-    ) -> Self {
+    pub(super) fn new_custom_size(center: Position, size: Position, text: &str) -> Self {
         Self {
-            rect: Cell::new(Rectangle::new(
-                Position::new(center_x, center_y),
-                Position::new(width, height),
-            )),
+            rect: Cell::new(Rectangle::new(center, size)),
             text: text.to_string(),
             has_been_pressed: false,
             is_pressed: false,

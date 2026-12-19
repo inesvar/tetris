@@ -7,7 +7,7 @@ pub struct Position {
 }
 
 impl Position {
-    pub fn new(x: Scalar, y: Scalar) -> Self {
+    pub const fn new(x: Scalar, y: Scalar) -> Self {
         Self { x, y }
     }
 }

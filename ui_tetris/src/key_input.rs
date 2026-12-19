@@ -1,7 +1,6 @@
 use crate::clickable::Clickable;
 use crate::text_input::TextInput;
-use crate::{DEFAULT_KEY_INPUT_HEIGHT, DEFAULT_KEY_INPUT_WIDTH};
-use graphics::math::Scalar;
+use crate::DEFAULT_KEY_INPUT_SIZE;
 use piston::Key;
 use render_tetris::Position;
 
@@ -12,21 +11,10 @@ pub struct KeyInput {
 }
 
 impl KeyInput {
-    pub(super) fn new_with_info(
-        center_x: Scalar,
-        center_y: Scalar,
-        keys: &[Key],
-        info_text: &str,
-    ) -> Self {
+    pub(super) fn new_with_info(center: Position, keys: &[Key], info_text: &str) -> Self {
         let placeholder = keys_to_string(keys);
-        let text_input = TextInput::new_with_text_info(
-            center_x,
-            center_y,
-            DEFAULT_KEY_INPUT_WIDTH,
-            DEFAULT_KEY_INPUT_HEIGHT,
-            &placeholder,
-            info_text,
-        );
+        let text_input =
+            TextInput::new_with_text_info(center, DEFAULT_KEY_INPUT_SIZE, &placeholder, info_text);
         KeyInput {
             text_input,
             keys: Vec::new(),

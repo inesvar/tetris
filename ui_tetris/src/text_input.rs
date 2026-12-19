@@ -1,7 +1,6 @@
 use super::StringEndingWithCursor;
-use super::{DEFAULT_BUTTON_HEIGHT, DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_Y_SPACING};
+use super::{DEFAULT_BUTTON_SIZE, DEFAULT_BUTTON_Y_SPACING};
 use crate::clickable::Clickable;
-use graphics::math::Scalar;
 use piston::Key;
 use render_tetris::{Position, Rectangle, Text, TextStyle};
 
@@ -15,30 +14,18 @@ pub struct TextInput {
 }
 
 impl TextInput {
-    pub(super) fn new(center_x: Scalar, center_y: Scalar, placeholder: &str) -> Self {
-        TextInput::new_with_text_info(
-            center_x,
-            center_y,
-            DEFAULT_BUTTON_WIDTH,
-            DEFAULT_BUTTON_HEIGHT,
-            placeholder,
-            "",
-        )
+    pub(super) fn new(center: Position, placeholder: &str) -> Self {
+        TextInput::new_with_text_info(center, DEFAULT_BUTTON_SIZE, placeholder, "")
     }
 
     pub(super) fn new_with_text_info(
-        center_x: Scalar,
-        center_y: Scalar,
-        width: Scalar,
-        height: Scalar,
+        center: Position,
+        size: Position,
         placeholder: &str,
         info_text: &str,
     ) -> Self {
         Self {
-            rect: Rectangle::new(
-                Position::new(center_x, center_y),
-                Position::new(width, height),
-            ),
+            rect: Rectangle::new(center, size),
             info_text: Text::new(
                 info_text.to_string(),
                 TextStyle::light(),
