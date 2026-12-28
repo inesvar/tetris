@@ -7,8 +7,8 @@ piston_window = "0.132.0"
 piston = { version = "1.0.0", features = ["async"] }
 piston2d-graphics = { version = "0.45.0", features = ["glyph_cache_rusttype"] }
 piston2d-opengl_graphics = "0.89.0"
-rand = "0.10.0"
-serde = { version = "1.0.210", features = ["derive"] }
+rand = { version = "0.10.0", default-features = false }
+serde = { version = "1.0.210", default-features = false, features = ["derive", "alloc"] }
 serde_cbor = "0.11.2"
 rand_pcg = "0.10.0"
 local-ip-address = "0.6.3"

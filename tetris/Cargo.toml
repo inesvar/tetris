@@ -14,7 +14,7 @@ piston_window = { workspace = true }
 piston = { workspace = true }
 piston2d-graphics = { workspace = true }
 piston2d-opengl_graphics = { workspace = true }
-rand = { workspace = true }
+rand = { workspace = true, default-features = true }
 serde = { workspace = true }
 serde_cbor = { workspace = true }
 rand_pcg = { workspace = true }
