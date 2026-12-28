@@ -41,10 +41,14 @@ For answers, commit messages, PR descriptions, and comments, prepare a draft
 first (internally or in the scratchpad), then deliver a concise final version.
 Do not include the draft or private deliberation unless asked.
 
-- Commit subjects: imperative, specific, and scoped to the affected component
-  or module, for example `parser: Add token validation helper`.
-- Commit bodies and PR descriptions: state what changed, why, and how it was
-  verified; omit narrative about alternatives already rejected.
+- Commit subjects: short, simple, and understandable at a glance, scoped to
+  the affected component or module when useful. Use the user's suggested title
+  when it accurately describes the change; simple or informal wording is fine.
+- Commit bodies: omit them when the subject is sufficient and the user prefers
+  a title-only commit. Otherwise, state what changed, why, and how it was
+  verified.
+- PR descriptions: state what changed, why, and how they were verified; omit
+  narrative about alternatives already rejected.
 - Code comments: describe behavior or non-obvious constraints, not the thought
   process behind writing the code.
 - Final responses: summarize the changes, checks run, and any open question.
