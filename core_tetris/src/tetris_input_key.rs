@@ -1,4 +1,4 @@
 /// Agnostic keyboard key.
-pub trait TetrisInputKey: Eq + std::hash::Hash + Copy {}
+pub trait TetrisInputKey: Eq + core::hash::Hash + Copy {}
 
-impl<T> TetrisInputKey for T where T: Eq + std::hash::Hash + Copy {}
+impl<T> TetrisInputKey for T where T: Eq + core::hash::Hash + Copy {}

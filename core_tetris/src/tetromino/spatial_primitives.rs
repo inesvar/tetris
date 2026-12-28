@@ -115,21 +115,21 @@ impl From<Direction> for Position {
     }
 }
 
-impl std::ops::Add for Position {
+impl core::ops::Add for Position {
     type Output = Position;
     fn add(self, other: Position) -> Self::Output {
         Position::new(self.x + other.x, self.y + other.y)
     }
 }
 
-impl std::ops::Sub for Position {
+impl core::ops::Sub for Position {
     type Output = Position;
     fn sub(self, other: Position) -> Self::Output {
         Position::new(self.x - other.x, self.y - other.y)
     }
 }
 
-impl std::ops::AddAssign for Position {
+impl core::ops::AddAssign for Position {
     fn add_assign(&mut self, other: Position) {
         *self = *self + other;
     }

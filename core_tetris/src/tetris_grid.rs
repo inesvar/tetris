@@ -7,11 +7,11 @@ use super::Position;
 #[cfg(test)]
 use alloc::string::ToString;
 use alloc::{borrow::ToOwned, string::String, vec, vec::Vec};
+use core::fmt::Display;
+use core::ops::{Index, IndexMut};
+use core::str::FromStr;
 use rand::{Rng, RngExt};
 use serde::{Deserialize, Serialize};
-use std::fmt::Display;
-use std::ops::{Index, IndexMut};
-use std::str::FromStr;
 pub use tetris_color::TetrisColor;
 
 /// Tetris grid.
@@ -71,10 +71,10 @@ pub enum TetrisGridCreationError {
     EmptyString,
 }
 
-impl std::error::Error for TetrisGridCreationError {}
+impl core::error::Error for TetrisGridCreationError {}
 
 impl Display for TetrisGridCreationError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
             Self::TooLarge => write!(f, "number of columns, matrix rows and buffer rows should be less than or equal to `TetrisGrid::MAX`"),
             Self::NotEnoughColumns => write!(f, "number of columns should be greater than or equal to `TetrisGrid::MINIMAL_NB_COLUMNS`"),
@@ -552,7 +552,7 @@ impl Default for TetrisGrid {
 }
 
 impl Display for TetrisGrid {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         let separator = "-".repeat(self.nb_columns as usize);
         writeln!(f, "{separator}")?;
         for (index, line) in self.cells.iter().enumerate().rev() {
