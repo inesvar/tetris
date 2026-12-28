@@ -3,9 +3,9 @@ use super::{
     CircularBuffer, GameOverError, LineClear, ScoreManager, TetrisCommand, TetrisGrid,
     TetrisPlayerConfiguration, TetrisResult, Tetromino, TetrominoGenerator,
 };
+use core::fmt::Display;
 use rand::Rng;
 use serde::{Deserialize, Serialize};
-use std::fmt::Display;
 
 /// State of a tetris player.
 ///
@@ -192,7 +192,7 @@ impl TetrisPlayer {
 
     /// Swap `tetromino_in_play` and `swap`.
     fn swap_tetromino_in_play_with(&mut self, swap: &mut Tetromino) {
-        std::mem::swap(&mut self.tetromino_in_play, swap);
+        core::mem::swap(&mut self.tetromino_in_play, swap);
         self.tetromino_in_play.enter_grid(&self.grid);
     }
 
@@ -275,7 +275,7 @@ impl TetrisPlayer {
 }
 
 impl Display for TetrisPlayer {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         let mut grid = self.grid.clone();
         for block in self.tetromino_in_play.blocks() {
             grid[block] = Some(self.tetromino_in_play.color());

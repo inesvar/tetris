@@ -1,6 +1,7 @@
 use super::{CircularBuffer, TetrominoKind};
+use alloc::vec::Vec;
+use core::convert::Infallible;
 use rand::TryRng;
-use std::convert::Infallible;
 
 /// [MockRng] implements [TryRng] and is designed to control the output of random generation.
 ///
@@ -111,6 +112,7 @@ impl TryRng for MockRng {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::vec;
     use rand::{seq::IndexedRandom, RngExt};
     use rstest::rstest;
 
@@ -138,7 +140,7 @@ mod tests {
         let mut mock = MockRng::tetromino_cycle(&values);
 
         let generated_values = Vec::from_iter(
-            std::iter::repeat_with(|| *TetrominoKind::ALL.choose(&mut mock).unwrap())
+            core::iter::repeat_with(|| *TetrominoKind::ALL.choose(&mut mock).unwrap())
                 .take(values.len()),
         );
 
@@ -158,7 +160,7 @@ mod tests {
         let mut mock = MockRng::garbage_cycle(&garbage_gaps, nb_columns);
 
         let generated_gaps = Vec::from_iter(
-            std::iter::repeat_with(|| mock.random_range(0..nb_columns)).take(garbage_gaps.len()),
+            core::iter::repeat_with(|| mock.random_range(0..nb_columns)).take(garbage_gaps.len()),
         );
 
         assert_eq!(generated_gaps, garbage_gaps);

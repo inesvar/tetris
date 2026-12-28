@@ -1,3 +1,4 @@
+#![no_std]
 #![deny(missing_docs)]
 
 //! This library crate provides logic for the tetris game (no OS interaction, only logic).
@@ -85,6 +86,8 @@
 //! and `trait` [render::RenderTetrisPlayer] to render a [TetrisPlayer].
 //!
 #![doc = simple_mermaid::mermaid!("core_tetris.mmd")]
+
+extern crate alloc;
 
 mod circular_buffer;
 mod line_clear;

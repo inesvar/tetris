@@ -1,6 +1,6 @@
 use crate::TetrominoKind;
+use core::fmt;
 use serde::{Deserialize, Serialize};
-use std::fmt;
 
 /// 7 [Tetromino](crate::Tetromino) colors and 1 garbage color.
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Serialize)]
@@ -19,7 +19,7 @@ pub enum TetrisColor {
 }
 
 impl fmt::Display for TetrisColor {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         let str = match self {
             Self::Cyan => "I",
             Self::Yellow => "O",

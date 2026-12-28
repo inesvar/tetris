@@ -12,8 +12,11 @@ use self::{
     spatial_primitives::Direction,
 };
 use super::{GameOverError, LineClear, LineClearType, TetrisColor, TetrisGrid, TetrisResult};
+#[cfg(test)]
+use alloc::string::ToString;
+use alloc::{string::String, vec::Vec};
+use core::fmt::Display;
 use serde::{Deserialize, Serialize};
-use std::fmt::Display;
 use tetromino_move::TetrominoMove;
 
 pub(super) use rotation_translation::RotationType;
@@ -221,7 +224,7 @@ impl Default for Tetromino {
 }
 
 impl Display for Tetromino {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         let mut buffer: Vec<char> = concat!(
             "          \n",
             "          \n",

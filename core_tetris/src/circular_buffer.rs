@@ -1,7 +1,10 @@
 //! Define [CircularBuffer] and methods to use it.
+#[cfg(test)]
+use alloc::string::ToString;
+use alloc::{vec, vec::Vec};
+use core::fmt::Formatter;
 use core::fmt::{Debug, Display};
 use serde::{Deserialize, Serialize};
-use std::fmt::Formatter;
 
 /// Push back pop front circular buffer.
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -20,7 +23,7 @@ impl Default for CircularBuffer<u32> {
 }
 
 impl<T: Debug> Display for CircularBuffer<T> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), core::fmt::Error> {
         write!(f, "begin {}, content", self.begin)?;
         for elem in &self.vec {
             write!(f, " {elem:?}")?;
@@ -43,7 +46,7 @@ impl<T: Debug> CircularBuffer<T> {
     }
 
     pub(super) fn get_front_push_back(&mut self, replacement: &mut T) {
-        std::mem::swap(replacement, &mut self.vec[self.begin]);
+        core::mem::swap(replacement, &mut self.vec[self.begin]);
         self.begin += 1;
         self.begin %= self.vec.len();
     }
@@ -52,7 +55,7 @@ impl<T: Debug> CircularBuffer<T> {
     pub(super) fn get_back_push_front(&mut self, replacement: &mut T) {
         self.begin += self.vec.len() - 1;
         self.begin %= self.vec.len();
-        std::mem::swap(replacement, &mut self.vec[self.begin]);
+        core::mem::swap(replacement, &mut self.vec[self.begin]);
     }
 
     pub(super) fn peek(&self) -> &T {
@@ -78,6 +81,7 @@ impl<T: Debug> CircularBuffer<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::vec;
     use rstest::rstest;
 
     #[rstest]

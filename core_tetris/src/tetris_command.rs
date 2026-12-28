@@ -1,4 +1,4 @@
-use std::fmt;
+use core::fmt;
 
 /// Commands received by [TetrisPlayer](super::TetrisPlayer).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

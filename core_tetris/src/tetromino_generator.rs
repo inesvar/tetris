@@ -2,10 +2,10 @@
 #![doc = simple_mermaid::mermaid!("tetromino_generator.mmd")]
 
 use super::{Tetromino, TetrominoKind};
+use alloc::{collections::VecDeque, vec::Vec};
 use rand::seq::{IndexedRandom, SliceRandom};
 use rand::Rng;
 use serde::{Deserialize, Serialize};
-use std::collections::VecDeque;
 
 /// Tetromino generator.
 #[derive(Serialize, Deserialize, Default, Clone, Debug)]
@@ -95,6 +95,7 @@ impl BagType {
 mod tests {
     use super::*;
     use crate::MockRng;
+    use alloc::vec;
     use rstest::rstest;
 
     #[rstest]
