@@ -1,4 +1,5 @@
 use super::{CircularBuffer, TetrominoKind};
+use alloc::vec::Vec;
 use rand::TryRng;
 use std::convert::Infallible;
 
@@ -111,6 +112,7 @@ impl TryRng for MockRng {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::vec;
     use rand::{seq::IndexedRandom, RngExt};
     use rstest::rstest;
 

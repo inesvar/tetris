@@ -175,6 +175,7 @@ impl TetrominoKind {
 #[cfg(test)]
 mod tests {
     use super::{Direction, Position, RotationType, TetrominoKind};
+    use alloc::vec::Vec;
     use rstest::rstest;
 
     impl Position {

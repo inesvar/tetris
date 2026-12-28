@@ -4,6 +4,9 @@
 mod tetris_color;
 
 use super::Position;
+#[cfg(test)]
+use alloc::string::ToString;
+use alloc::{borrow::ToOwned, string::String, vec, vec::Vec};
 use rand::{Rng, RngExt};
 use serde::{Deserialize, Serialize};
 use std::fmt::Display;

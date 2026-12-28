@@ -1,4 +1,7 @@
 //! Define [CircularBuffer] and methods to use it.
+#[cfg(test)]
+use alloc::string::ToString;
+use alloc::{vec, vec::Vec};
 use core::fmt::{Debug, Display};
 use serde::{Deserialize, Serialize};
 use std::fmt::Formatter;
@@ -78,6 +81,7 @@ impl<T: Debug> CircularBuffer<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::vec;
     use rstest::rstest;
 
     #[rstest]

@@ -12,6 +12,9 @@ use self::{
     spatial_primitives::Direction,
 };
 use super::{GameOverError, LineClear, LineClearType, TetrisColor, TetrisGrid, TetrisResult};
+#[cfg(test)]
+use alloc::string::ToString;
+use alloc::{string::String, vec::Vec};
 use serde::{Deserialize, Serialize};
 use std::fmt::Display;
 use tetromino_move::TetrominoMove;

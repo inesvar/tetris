@@ -86,6 +86,8 @@
 //!
 #![doc = simple_mermaid::mermaid!("core_tetris.mmd")]
 
+extern crate alloc;
+
 mod circular_buffer;
 mod line_clear;
 mod mock_rng;
