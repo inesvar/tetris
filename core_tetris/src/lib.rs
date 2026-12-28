@@ -1,3 +1,4 @@
+#![no_std]
 #![deny(missing_docs)]
 
 //! This library crate provides logic for the tetris game (no OS interaction, only logic).
